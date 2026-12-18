@@ -1,1 +1,11 @@
 config.py
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+build/
+dist/
+*.egg-info/
+*.apk
+*.log
