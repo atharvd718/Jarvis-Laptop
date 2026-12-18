@@ -1,246 +1,107 @@
-# 🤖 Jarvis AI for Windows
+# Jarvis-Laptop
 
-A **voice-controlled personal AI assistant for Windows**, inspired by *JARVIS*, built using **Python**, **Google Gemini AI**, **Speech Recognition**, and **Text-to-Speech**.
+Lightweight Windows remote control server and workstation deck (`phone_server.py` + `command_router.py`), organized to work cleanly alongside **KDE Connect** on Windows 11.
 
-Jarvis can:
-- 🎙️ Listen to voice commands
-- 🧠 Respond intelligently using **Google Gemini**
-- 🔊 Speak responses aloud
-- 🌐 Open websites
-- 🎵 Play local music
-- 📁 Open folders
-- 📝 Save AI-generated responses
-- ⏰ Tell the current time
+- **KDE Connect** handles instant local Wi-Fi shortcuts (**Run Command** buttons), clipboard sync, notifications, and media controls.
+- **Jarvis-Laptop** adds Gemini-powered voice/text commands, a low-latency WebSocket trackpad, live screenshot viewing with tap-to-click, system stats, process management, power controls, preset terminal commands, and HTTPS access via Cloudflare Tunnel.
 
 ---
 
-## 🚀 Features
+## Quick Start
 
-- **Voice Input** using microphone  
-- **AI Conversations** powered by Google Gemini  
-- **Text-to-Speech Output** (Jarvis speaks back)  
-- **Website Automation** (Google, YouTube, Wikipedia)  
-- **Local File & Music Access**  
-- **Persistent Chat Memory**  
-- **Error Handling for API Quotas**  
+### 1. Sync KDE Connect Run Command Buttons
+Run from PowerShell in the repo root:
+
+```powershell
+.\scripts\sync_kde_commands.ps1
+```
+
+This script automatically detects both:
+- Classic installer: `%LOCALAPPDATA%\kdeconnect\<device_id>\kdeconnect_runcommand\config`
+- Microsoft Store (MSIX): `%LOCALAPPDATA%\Packages\KDEe.V.KDEConnect_*\LocalCache\Local\kdeconnect\<device_id>\kdeconnect_runcommand\config`
+
+It writes all 9 buttons (`Antigravity A1`, `Antigravity A2`, `Antigravity MNBV`, `Antigravity B2`, `Antigravity Mad`, `Chrome`, `GitHub`, `Cloudflare`, `PowerShell`) in KDE Connect's exact Qt `@ByteArray(...)` INI format and restarts KDE Connect so your paired Galaxy A26 sees them immediately.
+
+### 2. Run Jarvis Phone Server
+Ensure `.env` exists in the repo root (it is ignored by `.gitignore` — **never commit it**):
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+JARVIS_API_KEY=your_secret_remote_key
+```
+
+Launch options:
+- **Local / ADB:** `start_jarvis.bat` (runs `.venv\Scripts\python.exe phone_server.py` on `127.0.0.1:5000`)
+- **Cloudflare Tunnel (HTTPS):** `start_jarvis_cloudflare.bat` (see [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md))
+- **Silent Windows auto-start:** `.\scripts\install_autostart.ps1` (add `-IncludeTunnel` for a permanent named tunnel)
+
+Open `http://127.0.0.1:5000` (or your tunnel URL) on your phone, tap **⚙** to save your Backend URL and `X-API-Key`, and verify the pill turns **Online**.
 
 ---
 
-## 🛠️ Tech Stack
+## Pairing Jarvis-Laptop with KDE Connect
 
-| Component | Technology |
-|--------|------------|
-| Language | Python 3.9+ |
-| AI Model | Google Gemini (gemini-2.5-flash) |
-| Speech Recognition | `SpeechRecognition` |
-| Voice Output | `pyttsx3` |
-| AI SDK | `google-genai` |
-| OS | Windows |
+1. Install **KDE Connect** on Windows 11 (Microsoft Store or Winget) and on your Android phone (Samsung Galaxy A26).
+2. Connect both devices to the same Wi-Fi network and pair them in KDE Connect.
+3. Enable the **Run Command** plugin on both the PC and phone.
+4. Run `.\scripts\sync_kde_commands.ps1` to populate all quick-launch buttons automatically.
+5. Keep `phone_server.py` running for remote AI commands, wireless trackpad/screen feed, and off-network Cloudflare Tunnel access.
 
 ---
 
-## 📂 Project Structure
+## Adding New Buttons (Chrome/Brave URLs or Desktop `.lnk`)
+
+Edit the `$Commands` array in [`scripts/sync_kde_commands.ps1`](scripts/sync_kde_commands.ps1), then re-run the script:
+
+### Desktop `.lnk` shortcut
+```powershell
+@{
+    Name    = "VS Code"
+    Command = 'cmd /c start "" "C:\Users\Atharv\Desktop\Visual Studio Code.lnk"'
+}
+```
+
+### Chrome URL
+```powershell
+@{
+    Name    = "YouTube"
+    Command = '"C:\Program Files\Google\Chrome\Application\chrome.exe" "https://www.youtube.com"'
+}
+```
+
+### Brave URL
+```powershell
+@{
+    Name    = "ChatGPT"
+    Command = '"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe" "https://chatgpt.com"'
+}
+```
+
+Re-run `.\scripts\sync_kde_commands.ps1` after saving — it updates the config cleanly without creating duplicate entries and restarts KDE Connect automatically.
+
+---
+
+## Project Layout
 
 ```text
-Jarvis-AI-For-Windows/
-│
-├── main.py              # Main Jarvis AI logic
-├── config.py            # API key configuration
-├── Openai/              # Saved AI responses
-├── .venv/               # Virtual environment
-├── requirements.txt     # Dependencies
-└── README.md            # Project documentation
-````
-
----
-
-## 🔑 Prerequisites
-
-Before running Jarvis, ensure you have:
-
-* ✅ Python 3.9 or above
-* ✅ A working microphone
-* ✅ Internet connection
-* ✅ Google Gemini API Key
-
----
-
-## 🔐 Getting Google Gemini API Key (Step-by-Step)
-
-1. Go to **Google AI Studio**
-   👉 [https://aistudio.google.com/](https://aistudio.google.com/)
-
-2. Sign in with your Google account
-
-3. Click **“Get API Key”**
-
-4. Create a new API key
-
-5. Copy the key
-
----
-
-## ⚙️ Configuration
-
-### 1️⃣ Install Required Packages
-
-```bash
-pip install -r requirements.txt
-```
-
-Or manually:
-
-```bash
-pip install speechrecognition pyttsx3 google-genai pyaudio
-```
-
-> ⚠️ If PyAudio fails on Windows, install using precompiled wheels:
-> [https://www.lfd.uci.edu/~gohlke/pythonlibs/#pyaudio](https://www.lfd.uci.edu/~gohlke/pythonlibs/#pyaudio)
-
----
-
-### 2️⃣ Create `config.py`
-
-```python
-apikey = "YOUR_GEMINI_API_KEY_HERE"
-```
-
-⚠️ **Never commit your API key to GitHub**
-
----
-
-## ▶️ Running Jarvis
-
-```bash
-python main.py
-```
-
-You should hear:
-
-> **“Jarvis AI Activated”**
-
----
-
-## 🎤 Supported Voice Commands
-
-| Command                     | Action                |
-| --------------------------- | --------------------- |
-| Open Google                 | Opens Google          |
-| Open YouTube                | Opens YouTube         |
-| Open Wikipedia              | Opens Wikipedia       |
-| Open Music                  | Plays local music     |
-| Open Notes                  | Opens a folder        |
-| What is the time            | Tells current time    |
-| Artificial Intelligence ... | AI-generated response |
-| Reset Chat                  | Clears chat memory    |
-| Jarvis Quit                 | Exits the assistant   |
-
----
-
-## 🧠 How AI Works
-
-* Uses **Google Gemini (`gemini-2.5-flash`)**
-* Maintains conversation context using `chatStr`
-* Responses are spoken using **Text-to-Speech**
-* Long AI responses are saved in the `Openai/` folder
-
----
-
-## 🔊 Fix: Jarvis Not Speaking?
-
-Ensure:
-
-* ✔️ `pyttsx3` installed correctly
-* ✔️ System audio output is enabled
-* ✔️ Windows speech engine is available
-
-Test voice separately:
-
-```python
-import pyttsx3
-engine = pyttsx3.init()
-engine.say("Testing Jarvis voice")
-engine.runAndWait()
+Jarvis-Laptop/
+├── phone_server.py             # Flask + WebSocket server (CORS, X-API-Key, mouse, screen, system)
+├── command_router.py           # Windows action router + Gemini 2.5 Flash fallback
+├── templates/index.html        # 4-tab mobile web deck (Remote, Trackpad, Screen, System)
+├── scripts/
+│   ├── sync_kde_commands.ps1   # Writes Run Command buttons into KDE Connect config
+│   ├── start_jarvis_bg.vbs     # Silent background server launcher
+│   ├── start_tunnel_bg.vbs     # Silent Cloudflare named tunnel launcher
+│   └── install_autostart.ps1   # Adds Windows Startup shortcuts
+├── start_jarvis.bat            # One-click local/ADB server launcher
+├── start_jarvis_cloudflare.bat # One-click server + quick Cloudflare tunnel launcher
+├── CLOUDFLARE_SETUP.md         # Temporary vs. permanent tunnel setup guide
+└── requirements.txt            # Python dependencies
 ```
 
 ---
 
-## 🐞 Common Errors & Fixes
-
-### ❌ Microphone Timeout Error
-
-```
-speech_recognition.exceptions.WaitTimeoutError
-```
-
-✔️ Speak clearly
-✔️ Ensure microphone access enabled
-✔️ Reduce background noise
-
----
-
-### ❌ API Quota Exhausted
-
-Jarvis automatically:
-
-* Detects `429` errors
-* Waits before retrying
-* Announces the issue via voice
-
----
-
-## 🔒 Security Best Practices
-
-* ❌ Do NOT hardcode API keys
-* ✔️ Use `config.py` or environment variables
-* ✔️ Add `config.py` to `.gitignore`
-
----
-
-## 📌 Future Enhancements
-
-* 🔐 Wake word detection
-* 🌐 Offline mode
-* 📱 Mobile integration
-* 🧠 Memory persistence
-* 🎯 Custom command training
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit changes
-4. Open a Pull Request
-
----
-
-## 📜 License
-
-This project is licensed under the **MIT License**.
-
----
-
-## Author ✍️
-
-Click the box below to visit the author's GitHub profile and explore more projects, open-source work, and contributions.
-
-<table>
-  <tbody>
-    <tr>
-      <td align="center" valign="top" width="220px">
-        <a href="https://github.com/zeeshan020dev">
-          <img src="https://github.com/zeeshan020dev.png?size=100" width="100px;" alt="Muhammad Zeeshan Islam"/>
-          <br />
-          <sub><b>Muhammad&nbsp;Zeeshan&nbsp;Islam</b></sub>
-        </a>
-        <br />
-        <a href="https://github.com/zeeshan020dev" title="GitHub Profile">💻</a>
-        <a href="https://github.com/zeeshan020dev" title="Documentation">📖</a>
-      </td>
-    </tr>
-  </tbody>
-</table>
+## Security Notes
+- `.env` is listed in `.gitignore` and must never be committed.
+- When `JARVIS_API_KEY` is set, every command/control endpoint requires the `X-API-Key` header.
+- `GET /health` always returns HTTP `200` with `{"ok": true, "auth_required": bool, "auth_ok": bool}` so clients can distinguish **Online**, **Wrong API Key**, and **Offline**.
