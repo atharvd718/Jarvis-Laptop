@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Jarvis Laptop Remote</title>
+  <title>Jarvis Workstation Deck</title>
   <style>
     :root {
       --bg-primary: #0a0e17;
@@ -38,10 +38,10 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 480px;
+      max-width: 500px;
       margin: 0 auto;
-      padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
-      gap: 12px;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      gap: 10px;
     }
 
     /* Header */
@@ -54,14 +54,14 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 600;
       letter-spacing: 0.18em;
     }
 
     .brand span {
       display: block;
-      font-size: 10px;
+      font-size: 9.5px;
       letter-spacing: 0.16em;
       color: var(--cyan);
       margin-top: 2px;
@@ -70,12 +70,12 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .icon-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 1px solid var(--stroke);
       background: var(--bg-surface);
@@ -83,7 +83,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 13px;
       cursor: pointer;
     }
 
@@ -94,8 +94,8 @@
       background: var(--bg-surface);
       border: 1px solid var(--stroke);
       border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 5px 11px;
+      font-size: 11.5px;
       font-weight: 500;
       color: var(--text-primary);
       cursor: pointer;
@@ -116,14 +116,14 @@
       box-shadow: 0 0 10px var(--cyan);
     }
 
-    /* Tabs */
+    /* 4-Tab Bar */
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       background: var(--bg-surface);
       border: 1px solid var(--stroke);
-      border-radius: 14px;
-      padding: 4px;
+      border-radius: 13px;
+      padding: 3px;
       flex-shrink: 0;
     }
 
@@ -131,11 +131,12 @@
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      padding: 9px 10px;
+      letter-spacing: 0.02em;
+      padding: 8px 4px;
       border-radius: 10px;
+      white-space: nowrap;
       cursor: pointer;
       transition: background 150ms ease, color 150ms ease;
     }
@@ -153,22 +154,75 @@
       flex-direction: column;
     }
 
-    .view.active {
+    .view.active { display: flex; }
+
+    /* Shared helpers */
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      margin: 10px 0 6px;
+      flex-shrink: 0;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .full-span { grid-column: 1 / -1; }
+
+    .qbtn {
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      color: var(--text-primary);
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .qbtn:active, .qbtn.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .qbtn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     /* Remote View */
     .reply-card {
       background: var(--bg-surface);
       border: 1px solid var(--stroke);
-      border-radius: 16px;
-      padding: 14px 16px;
-      min-height: 92px;
+      border-radius: 15px;
+      padding: 13px 15px;
+      min-height: 86px;
       flex-shrink: 0;
     }
 
     .last-cmd {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -177,10 +231,10 @@
 
     .reply-text {
       margin-top: 6px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
       line-height: 1.4;
-      max-height: 76px;
+      max-height: 70px;
       overflow-y: auto;
     }
 
@@ -190,20 +244,19 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 170px;
+      min-height: 155px;
     }
 
     .mic-ring {
-      width: 150px;
-      height: 150px;
+      width: 142px;
+      height: 142px;
       border-radius: 50%;
       background: rgba(0, 212, 255, 0.08);
       border: 2px solid var(--cyan);
-      padding: 15px;
+      padding: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 150ms ease;
     }
 
     .mic-btn {
@@ -224,69 +277,22 @@
     }
 
     .mic-btn svg {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       fill: #ffffff;
     }
 
     .mic-label {
-      margin-top: 12px;
-      font-size: 14px;
+      margin-top: 10px;
+      font-size: 13.5px;
       font-weight: 600;
       color: var(--cyan);
       letter-spacing: 0.05em;
     }
 
-    .section-label {
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      color: var(--text-secondary);
-      margin: 8px 0 6px;
-      flex-shrink: 0;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .full-span {
-      grid-column: 1 / -1;
-    }
-
-    .qbtn {
-      background: var(--bg-surface);
-      border: 1px solid var(--stroke);
-      color: var(--text-primary);
-      border-radius: 13px;
-      min-height: 46px;
-      padding: 0 8px;
-      font-size: 12.5px;
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      transition: background 120ms ease, border-color 120ms ease;
-    }
-
-    .qbtn:active {
-      background: var(--cyan-dim);
-      border-color: var(--cyan);
-    }
-
     .quick-launch .qbtn {
-      font-size: 12px;
-      padding: 0 6px;
+      font-size: 11.5px;
+      padding: 0 5px;
       white-space: nowrap;
     }
 
@@ -294,16 +300,16 @@
     .pad-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       background: var(--bg-surface);
       border: 1px solid var(--stroke);
-      border-radius: 14px;
-      padding: 9px 12px;
+      border-radius: 13px;
+      padding: 8px 11px;
       flex-shrink: 0;
     }
 
     .pad-controls label {
-      font-size: 11px;
+      font-size: 10.5px;
       letter-spacing: 0.08em;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -312,15 +318,30 @@
     .pad-controls input[type="range"] {
       flex: 1;
       accent-color: var(--cyan);
-      height: 22px;
     }
 
     .sens-val {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--cyan);
-      min-width: 34px;
+      min-width: 32px;
       text-align: right;
+    }
+
+    .transport-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--stroke);
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+    }
+
+    .transport-badge.ws {
+      border-color: rgba(34, 197, 94, 0.5);
+      color: var(--online);
+      background: rgba(34, 197, 94, 0.1);
     }
 
     .pad-wrap {
@@ -328,7 +349,7 @@
       min-height: 220px;
       display: flex;
       gap: 8px;
-      margin: 10px 0;
+      margin: 9px 0;
     }
 
     .trackpad {
@@ -346,7 +367,6 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      transition: border-color 120ms ease, box-shadow 120ms ease;
     }
 
     .trackpad.active {
@@ -360,33 +380,28 @@
       color: rgba(148, 163, 184, 0.55);
       font-size: 12px;
       line-height: 1.6;
-      letter-spacing: 0.03em;
-      padding: 0 16px;
+      padding: 0 14px;
     }
 
     .tap-ripple {
       position: absolute;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid var(--cyan);
       background: rgba(0, 212, 255, 0.25);
       pointer-events: none;
       transform: translate(-50%, -50%) scale(0.4);
-      opacity: 1;
-      animation: ripple 360ms ease-out forwards;
+      animation: ripple 340ms ease-out forwards;
     }
 
     @keyframes ripple {
-      to {
-        transform: translate(-50%, -50%) scale(2.4);
-        opacity: 0;
-      }
+      to { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
     }
 
     .scroll-strip {
-      width: 44px;
-      border-radius: 16px;
+      width: 42px;
+      border-radius: 15px;
       background: var(--bg-surface);
       border: 1.5px solid var(--stroke);
       touch-action: none;
@@ -396,10 +411,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 0;
+      padding: 14px 0;
       color: var(--text-secondary);
       font-size: 11px;
-      transition: border-color 120ms ease, background 120ms ease;
     }
 
     .scroll-strip.active {
@@ -408,7 +422,7 @@
       color: var(--cyan);
     }
 
-    .scroll-strip .vertical-label {
+    .vertical-label {
       writing-mode: vertical-rl;
       transform: rotate(180deg);
       letter-spacing: 0.2em;
@@ -416,45 +430,103 @@
       opacity: 0.7;
     }
 
-    .mouse-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
     .mbtn {
       background: var(--bg-surface);
       border: 1px solid var(--stroke);
       color: var(--text-primary);
-      border-radius: 14px;
-      min-height: 54px;
-      font-size: 12.5px;
+      border-radius: 13px;
+      min-height: 52px;
+      font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
     }
 
-    .mbtn:active,
-    .mbtn.active {
+    .mbtn:active, .mbtn.active {
       background: var(--cyan-dim);
       border-color: var(--cyan);
       color: var(--cyan);
     }
 
-    /* Controls View */
+    /* Screen View */
+    .screen-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .screen-toolbar .qbtn {
+      flex: 1;
+      min-height: 36px;
+      font-size: 11.5px;
+    }
+
+    .screen-stage {
+      flex: 1;
+      min-height: 180px;
+      margin-top: 9px;
+      border-radius: 16px;
+      border: 1.5px solid var(--stroke);
+      background: #06090f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .screen-img {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: crosshair;
+    }
+
+    .screen-placeholder {
+      position: absolute;
+      font-size: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .screen-meta {
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* System View */
+    .system-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .stats-pill {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--bg-surface);
       border: 1px solid var(--stroke);
-      border-radius: 14px;
-      padding: 10px 14px;
+      border-radius: 13px;
+      padding: 10px 13px;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.03em;
       flex-shrink: 0;
     }
 
@@ -465,7 +537,7 @@
 
     .kb-row {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
@@ -474,25 +546,22 @@
       min-width: 0;
       background: var(--bg-surface);
       border: 1px solid var(--stroke);
-      border-radius: 12px;
+      border-radius: 11px;
       color: var(--text-primary);
-      padding: 11px 12px;
-      font-size: 13px;
+      padding: 10px 11px;
+      font-size: 12.5px;
       outline: none;
     }
 
-    .kb-input:focus {
-      border-color: var(--cyan);
-    }
+    .kb-input:focus { border-color: var(--cyan); }
 
     .kb-toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 6px;
-      font-size: 12px;
+      margin-top: 5px;
+      font-size: 11.5px;
       color: var(--text-secondary);
-      flex-shrink: 0;
     }
 
     .kb-toggle {
@@ -508,30 +577,29 @@
       height: 15px;
     }
 
-    .ctrl-status {
-      font-size: 11.5px;
+    .sys-status {
+      font-size: 11px;
       color: var(--cyan);
-      min-height: 16px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 58%;
     }
 
     .macro-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
-      flex-shrink: 0;
     }
 
     .macro-btn {
       background: var(--bg-surface);
       border: 1px solid var(--stroke);
       color: var(--text-primary);
-      border-radius: 11px;
-      min-height: 46px;
-      padding: 0 4px;
-      font-size: 11px;
+      border-radius: 10px;
+      min-height: 40px;
+      padding: 0 3px;
+      font-size: 10.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -554,28 +622,93 @@
       color: #fecaca;
     }
 
-    .controls-scroll {
-      flex: 1;
-      overflow-y: auto;
+    .proc-list {
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+
+    .proc-row {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(37, 51, 79, 0.55);
+      font-size: 11.5px;
+    }
+
+    .proc-row:last-child { border-bottom: none; }
+
+    .proc-name {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .proc-meta {
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+
+    .kill-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kill-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .term-out {
+      margin-top: 7px;
+      background: #06090f;
+      border: 1px solid var(--stroke);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #cbd5e1;
+      max-height: 150px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .mini-link {
+      background: none;
+      border: none;
+      color: var(--cyan);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
     }
 
     /* API Key Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 15, 0.75);
+      background: rgba(5, 8, 15, 0.78);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 20;
+      z-index: 30;
     }
-
     .modal-backdrop.open { display: flex; }
-
     .modal {
       width: 100%;
       max-width: 360px;
@@ -584,19 +717,8 @@
       border-radius: 16px;
       padding: 18px;
     }
-
-    .modal h2 {
-      margin: 0 0 8px;
-      font-size: 15px;
-    }
-
-    .modal p {
-      margin: 0 0 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      line-height: 1.45;
-    }
-
+    .modal h2 { margin: 0 0 8px; font-size: 15px; }
+    .modal p { margin: 0 0 12px; font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
     .modal input {
       width: 100%;
       background: var(--bg-primary);
@@ -607,12 +729,7 @@
       font-size: 13px;
       margin-bottom: 12px;
     }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
   </style>
 </head>
 <body>
@@ -620,7 +737,7 @@
     <header class="header">
       <div class="brand">
         <h1>JARVIS</h1>
-        <span>LAPTOP REMOTE</span>
+        <span>WORKSTATION DECK</span>
       </div>
       <div class="header-actions">
         <button id="keyBtn" class="icon-btn" title="API Key Settings" aria-label="API Key">&#128273;</button>
@@ -632,12 +749,13 @@
     </header>
 
     <nav class="tabs" role="tablist">
-      <button id="tabRemote" class="tab-btn active" type="button" role="tab" aria-selected="true">Remote</button>
-      <button id="tabTrackpad" class="tab-btn" type="button" role="tab" aria-selected="false">Trackpad</button>
-      <button id="tabControls" class="tab-btn" type="button" role="tab" aria-selected="false">Controls</button>
+      <button id="tabRemote" class="tab-btn active" type="button" role="tab">Remote</button>
+      <button id="tabTrackpad" class="tab-btn" type="button" role="tab">Trackpad</button>
+      <button id="tabScreen" class="tab-btn" type="button" role="tab">Screen</button>
+      <button id="tabSystem" class="tab-btn" type="button" role="tab">System</button>
     </nav>
 
-    <!-- Remote View -->
+    <!-- REMOTE VIEW -->
     <section id="viewRemote" class="view active">
       <div class="reply-card">
         <div id="lastCmd" class="last-cmd">Awaiting input</div>
@@ -645,7 +763,7 @@
       </div>
 
       <div class="mic-area">
-        <div id="micRing" class="mic-ring">
+        <div class="mic-ring">
           <button id="micBtn" class="mic-btn" type="button" aria-label="Speak Command">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17.91,11c-0.49,0 -0.9,0.36 -0.98,0.85C16.52,14.2 14.47,16 12,16s-4.52,-1.8 -4.93,-4.15c-0.08,-0.49 -0.49,-0.85 -0.98,-0.85 -0.61,0 -1.09,0.54 -1,1.14 0.49,3 2.89,5.35 5.91,5.78V20c0,0.55 0.45,1 1,1s1,-0.45 1,-1v-2.08c3.02,-0.43 5.42,-2.78 5.91,-5.78 0.1,-0.6 -0.39,-1.14 -1,-1.14z" />
@@ -655,7 +773,7 @@
         <div id="micLabel" class="mic-label">Speak Command</div>
       </div>
 
-      <div class="section-label">ANTIGRAVITY PROFILES</div>
+      <div class="section-label"><span>ANTIGRAVITY PROFILES</span></div>
       <div class="grid-2">
         <button class="qbtn" data-cmd="open antigravity a1" type="button">Antigravity A1</button>
         <button class="qbtn" data-cmd="open antigravity a2" type="button">Antigravity A2</button>
@@ -664,7 +782,7 @@
         <button class="qbtn full-span" data-cmd="open antigravity mad" type="button">Antigravity Mad</button>
       </div>
 
-      <div class="section-label">QUICK LAUNCH</div>
+      <div class="section-label"><span>QUICK LAUNCH</span></div>
       <div class="grid-3 quick-launch">
         <button class="qbtn" data-cmd="open chrome" type="button">Chrome</button>
         <button class="qbtn" data-cmd="open github" type="button">GitHub</button>
@@ -672,12 +790,13 @@
       </div>
     </section>
 
-    <!-- Trackpad View -->
+    <!-- TRACKPAD VIEW -->
     <section id="viewTrackpad" class="view">
       <div class="pad-controls">
-        <label for="sensitivity">SENSITIVITY</label>
+        <label for="sensitivity">SENS</label>
         <input id="sensitivity" type="range" min="0.5" max="4.0" step="0.1" value="1.8" />
         <span id="sensVal" class="sens-val">1.8x</span>
+        <span id="transportBadge" class="transport-badge">HTTP</span>
       </div>
 
       <div class="pad-wrap">
@@ -695,66 +814,101 @@
         </div>
       </div>
 
-      <div class="mouse-btns">
+      <div class="grid-3">
         <button id="btnLeft" class="mbtn" type="button">Left Click</button>
         <button id="btnDrag" class="mbtn" type="button">Drag: Off</button>
         <button id="btnRight" class="mbtn" type="button">Right Click</button>
       </div>
     </section>
 
-    <!-- Controls View -->
-    <section id="viewControls" class="view">
-      <div class="controls-scroll">
-        <div class="stats-pill" id="statsPill">
+    <!-- SCREEN VIEW -->
+    <section id="viewScreen" class="view">
+      <div class="screen-toolbar">
+        <button class="qbtn active" data-fps="1" type="button">1 fps</button>
+        <button class="qbtn" data-fps="2" type="button">2 fps</button>
+        <button class="qbtn" data-fps="0" type="button">Pause</button>
+        <button id="btnScreenSnap" class="qbtn" type="button">Refresh</button>
+      </div>
+
+      <div id="screenStage" class="screen-stage">
+        <img id="screenImg" class="screen-img" alt="Laptop live screen" style="display:none;" />
+        <div id="screenPlaceholder" class="screen-placeholder">Tap Screen tab or Refresh to load live desktop feed.<br />Tap anywhere on the image to click there.</div>
+      </div>
+
+      <div class="screen-meta">
+        <span id="screenStatus">Idle</span>
+        <label class="kb-toggle"><input id="screenRightToggle" type="checkbox" /><span>Right-click tap</span></label>
+      </div>
+    </section>
+
+    <!-- SYSTEM VIEW -->
+    <section id="viewSystem" class="view">
+      <div class="system-scroll">
+        <div class="stats-pill">
           <div class="stat-item">CPU<span id="statCpu">--%</span></div>
           <div class="stat-item">RAM<span id="statRam">--%</span></div>
           <div class="stat-item">BAT<span id="statBat">--%</span></div>
         </div>
 
-        <div class="section-label">REMOTE KEYBOARD</div>
+        <div class="section-label"><span>REMOTE KEYBOARD</span></div>
         <div class="kb-row">
-          <input id="kbInput" class="kb-input" type="text" placeholder="Type text to send to PC..." autocomplete="off" />
-          <button id="kbSendBtn" class="qbtn" type="button" style="min-height:42px;padding:0 16px;border-color:var(--cyan);color:var(--cyan);">Send</button>
+          <input id="kbInput" class="kb-input" type="text" placeholder="Type Unicode text to send..." autocomplete="off" />
+          <button id="kbSendBtn" class="qbtn" type="button" style="min-height:40px;padding:0 14px;border-color:var(--cyan);color:var(--cyan);">Send</button>
         </div>
         <div class="kb-toggle-row">
-          <label class="kb-toggle">
-            <input id="kbEnterToggle" type="checkbox" />
-            <span>Send + Enter</span>
-          </label>
-          <span id="ctrlStatus" class="ctrl-status"></span>
+          <label class="kb-toggle"><input id="kbEnterToggle" type="checkbox" /><span>Send + Enter</span></label>
+          <span id="sysStatus" class="sys-status"></span>
         </div>
 
-        <div class="section-label">MACROS &amp; MEDIA</div>
+        <div class="section-label"><span>SHORTCUTS &amp; MEDIA</span></div>
         <div class="macro-grid">
           <button class="macro-btn" data-hotkey="alt,tab" type="button">Alt+Tab</button>
+          <button class="macro-btn" data-hotkey="win,d" type="button">Win+D</button>
           <button class="macro-btn" data-hotkey="ctrl,c" type="button">Copy</button>
           <button class="macro-btn" data-hotkey="ctrl,v" type="button">Paste</button>
           <button class="macro-btn" data-hotkey="ctrl,z" type="button">Undo</button>
           <button class="macro-btn" data-hotkey="enter" type="button">Enter</button>
           <button class="macro-btn" data-hotkey="esc" type="button">Esc</button>
+          <button class="macro-btn" data-hotkey="playpause" type="button">Play/‖</button>
           <button class="macro-btn" data-hotkey="volumedown" type="button">Vol -</button>
           <button class="macro-btn" data-hotkey="volumemute" type="button">Mute</button>
           <button class="macro-btn" data-hotkey="volumeup" type="button">Vol +</button>
-          <button class="macro-btn" data-hotkey="playpause" type="button">Play/‖</button>
+          <button class="macro-btn" data-hotkey="ctrl,a" type="button">Select All</button>
         </div>
 
-        <div class="section-label">2-WAY CLIPBOARD</div>
+        <div class="section-label"><span>2-WAY CLIPBOARD</span></div>
         <div class="grid-2">
-          <button id="btnClipFromPc" class="qbtn" type="button">Copy from PC</button>
-          <button id="btnClipToPc" class="qbtn" type="button">Send to PC</button>
+          <button id="btnClipPull" class="qbtn" type="button">Pull from PC</button>
+          <button id="btnClipPush" class="qbtn" type="button">Push to PC</button>
         </div>
 
-        <div class="section-label">POWER</div>
+        <div class="section-label">
+          <span>TOP PROCESSES</span>
+          <button id="btnRefreshProcs" class="mini-link" type="button">Refresh</button>
+        </div>
+        <div id="procList" class="proc-list">
+          <div class="proc-row"><span class="proc-meta">Tap Refresh to load top processes.</span></div>
+        </div>
+
+        <div class="section-label"><span>POWER</span></div>
         <div class="grid-3">
           <button class="qbtn power-btn" data-power="screen_off" type="button">Screen Off</button>
           <button class="qbtn power-btn" data-power="lock" type="button">Lock</button>
           <button class="qbtn power-btn" data-power="sleep" type="button">Sleep</button>
         </div>
+
+        <div class="section-label"><span>QUICK TERMINAL</span></div>
+        <div class="grid-3">
+          <button class="qbtn" data-preset="git_status" type="button">git status</button>
+          <button class="qbtn" data-preset="ip_info" type="button">ip info</button>
+          <button class="qbtn" data-preset="adb_devices" type="button">adb devices</button>
+        </div>
+        <pre id="termOut" class="term-out">Output appears here...</pre>
       </div>
     </section>
   </div>
 
-  <!-- Optional API Key Modal -->
+  <!-- API Key Modal -->
   <div id="keyModal" class="modal-backdrop">
     <div class="modal">
       <h2>X-API-Key</h2>
@@ -772,31 +926,23 @@
       const BASE_URL = window.location.origin.startsWith("http")
         ? window.location.origin
         : "http://127.0.0.1:5000";
+      const WS_URL = BASE_URL.replace(/^http/, "ws") + "/ws/control";
 
       const LS_KEY = "jarvis_api_key";
       const LS_SENS = "jarvis_trackpad_sensitivity";
 
       const statusDot = document.getElementById("statusDot");
       const statusText = document.getElementById("statusText");
-      const statusPill = document.getElementById("statusPill");
-      const lastCmd = document.getElementById("lastCmd");
-      const replyText = document.getElementById("replyText");
-      const tabRemote = document.getElementById("tabRemote");
-      const tabTrackpad = document.getElementById("tabTrackpad");
-      const tabControls = document.getElementById("tabControls");
-      const viewRemote = document.getElementById("viewRemote");
-      const viewTrackpad = document.getElementById("viewTrackpad");
-      const viewControls = document.getElementById("viewControls");
-
+      const transportBadge = document.getElementById("transportBadge");
       const keyModal = document.getElementById("keyModal");
-      const keyBtn = document.getElementById("keyBtn");
       const keyInput = document.getElementById("apiKeyInput");
-      const keyCancel = document.getElementById("keyCancel");
-      const keySave = document.getElementById("keySave");
 
-      function getApiKey() {
-        return localStorage.getItem(LS_KEY) || "";
-      }
+      const statCpu = document.getElementById("statCpu");
+      const statRam = document.getElementById("statRam");
+      const statBat = document.getElementById("statBat");
+      const sysStatus = document.getElementById("sysStatus");
+
+      function getApiKey() { return localStorage.getItem(LS_KEY) || ""; }
 
       function buildHeaders() {
         const headers = { "Content-Type": "application/json" };
@@ -809,7 +955,7 @@
         statusDot.classList.remove("pulse");
         void statusDot.offsetWidth;
         statusDot.classList.add("pulse");
-        setTimeout(() => statusDot.classList.remove("pulse"), 180);
+        setTimeout(() => statusDot.classList.remove("pulse"), 160);
       }
 
       function setOnline(state) {
@@ -825,374 +971,14 @@
         }
       }
 
-      async function checkHealth() {
-        try {
-          const res = await fetch(`${BASE_URL}/health`, { cache: "no-store" });
-          setOnline(res.ok);
-        } catch {
-          setOnline(false);
+      function renderStats(cpu, ram, battery, charging) {
+        statCpu.textContent = `${Math.round(cpu ?? 0)}%`;
+        statRam.textContent = `${Math.round(ram ?? 0)}%`;
+        if (battery == null) {
+          statBat.textContent = "AC";
+        } else {
+          statBat.textContent = `${Math.round(battery)}%${charging ? " ⚡" : ""}`;
         }
-      }
-
-      statusPill.addEventListener("click", () => {
-        setOnline(null);
-        checkHealth();
-      });
-
-      checkHealth();
-      setInterval(checkHealth, 5000);
-
-      // API Key Modal
-      keyBtn.addEventListener("click", () => {
-        keyInput.value = getApiKey();
-        keyModal.classList.add("open");
-      });
-      keyCancel.addEventListener("click", () => keyModal.classList.remove("open"));
-      keySave.addEventListener("click", () => {
-        const val = keyInput.value.trim();
-        if (val) localStorage.setItem(LS_KEY, val);
-        else localStorage.removeItem(LS_KEY);
-        keyModal.classList.remove("open");
-      });
-
-      // Tabs
-      let statsInterval = null;
-
-      function switchTab(name) {
-        const isRemote = name === "remote";
-        const isTrackpad = name === "trackpad";
-        const isControls = name === "controls";
-        tabRemote.classList.toggle("active", isRemote);
-        tabRemote.setAttribute("aria-selected", String(isRemote));
-        tabTrackpad.classList.toggle("active", isTrackpad);
-        tabTrackpad.setAttribute("aria-selected", String(isTrackpad));
-        tabControls.classList.toggle("active", isControls);
-        tabControls.setAttribute("aria-selected", String(isControls));
-        viewRemote.classList.toggle("active", isRemote);
-        viewTrackpad.classList.toggle("active", isTrackpad);
-        viewControls.classList.toggle("active", isControls);
-
-        if (isControls) {
-          fetchStats();
-          if (!statsInterval) statsInterval = setInterval(fetchStats, 5000);
-        } else if (statsInterval) {
-          clearInterval(statsInterval);
-          statsInterval = null;
-        }
-      }
-      tabRemote.addEventListener("click", () => switchTab("remote"));
-      tabTrackpad.addEventListener("click", () => switchTab("trackpad"));
-      tabControls.addEventListener("click", () => switchTab("controls"));
-
-      // Command sending
-      async function sendCommand(command) {
-        lastCmd.textContent = `"${command}"`;
-        replyText.textContent = "Sending to Jarvis...";
-        try {
-          const res = await fetch(`${BASE_URL}/cmd`, {
-            method: "POST",
-            headers: buildHeaders(),
-            body: JSON.stringify({ command })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (res.status === 401) {
-            replyText.textContent = "API key required. Tap the key icon above.";
-            keyModal.classList.add("open");
-            return;
-          }
-          setOnline(true);
-          pulseDot();
-          replyText.textContent = data.reply || data.error || "Done, sir.";
-        } catch {
-          setOnline(false);
-          replyText.textContent = "Cannot reach laptop server. Check start_jarvis.bat or tunnel.";
-        }
-      }
-
-      document.querySelectorAll("[data-cmd]").forEach((btn) => {
-        btn.addEventListener("click", () => sendCommand(btn.dataset.cmd));
-      });
-
-      // Web Speech API Mic Button
-      const micBtn = document.getElementById("micBtn");
-      const micLabel = document.getElementById("micLabel");
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      let recognition = null;
-      let listening = false;
-
-      if (SpeechRecognition) {
-        recognition = new SpeechRecognition();
-        recognition.lang = "en-US";
-        recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
-
-        recognition.onstart = () => {
-          listening = true;
-          micBtn.classList.add("listening");
-          micLabel.textContent = "Listening...";
-        };
-        recognition.onresult = (event) => {
-          const res = event.results[event.results.length - 1];
-          const text = (res[0]?.transcript || "").trim();
-          if (text) lastCmd.textContent = `"${text}"`;
-          if (res.isFinal && text) sendCommand(text);
-        };
-        recognition.onerror = (event) => {
-          replyText.textContent = `Voice error (${event.error}). Try again.`;
-        };
-        recognition.onend = () => {
-          listening = false;
-          micBtn.classList.remove("listening");
-          micLabel.textContent = "Speak Command";
-        };
-      }
-
-      micBtn.addEventListener("click", () => {
-        if (!recognition) {
-          replyText.textContent = "Speech recognition unavailable in this browser.";
-          return;
-        }
-        if (listening) recognition.stop();
-        else {
-          try { recognition.start(); } catch {}
-        }
-      });
-
-      // Mouse POST helper
-      async function postMouse(path, body) {
-        try {
-          const res = await fetch(`${BASE_URL}${path}`, {
-            method: "POST",
-            headers: buildHeaders(),
-            body: JSON.stringify(body),
-            keepalive: false
-          });
-          if (res.status === 401) {
-            keyModal.classList.add("open");
-            return;
-          }
-          if (res.ok) {
-            setOnline(true);
-            pulseDot();
-          }
-        } catch {
-          setOnline(false);
-        }
-      }
-
-      // Sensitivity slider (saved in localStorage)
-      const sensSlider = document.getElementById("sensitivity");
-      const sensVal = document.getElementById("sensVal");
-      let sensitivity = parseFloat(localStorage.getItem(LS_SENS));
-      if (!Number.isFinite(sensitivity) || sensitivity < 0.5 || sensitivity > 4.0) {
-        sensitivity = 1.8;
-      }
-      sensSlider.value = sensitivity.toFixed(1);
-      sensVal.textContent = `${sensitivity.toFixed(1)}x`;
-      sensSlider.addEventListener("input", () => {
-        sensitivity = parseFloat(sensSlider.value);
-        sensVal.textContent = `${sensitivity.toFixed(1)}x`;
-        localStorage.setItem(LS_SENS, sensitivity.toFixed(1));
-      });
-
-      // Throttled move / scroll queue (20ms interval)
-      const SEND_INTERVAL_MS = 20;
-      let pendingDx = 0;
-      let pendingDy = 0;
-      let moveInFlight = false;
-      let moveTimer = null;
-
-      let pendingScroll = 0;
-      let scrollInFlight = false;
-      let scrollTimer = null;
-
-      function scheduleMove() {
-        if (moveTimer || moveInFlight) return;
-        moveTimer = setTimeout(flushMove, SEND_INTERVAL_MS);
-      }
-
-      async function flushMove() {
-        moveTimer = null;
-        if (moveInFlight || (pendingDx === 0 && pendingDy === 0)) return;
-        const dx = Math.max(-200, Math.min(200, pendingDx));
-        const dy = Math.max(-200, Math.min(200, pendingDy));
-        pendingDx -= dx;
-        pendingDy -= dy;
-        moveInFlight = true;
-        await postMouse("/mouse/move", { dx, dy });
-        moveInFlight = false;
-        if (Math.abs(pendingDx) >= 0.25 || Math.abs(pendingDy) >= 0.25) {
-          scheduleMove();
-        }
-      }
-
-      function scheduleScroll() {
-        if (scrollTimer || scrollInFlight) return;
-        scrollTimer = setTimeout(flushScroll, SEND_INTERVAL_MS);
-      }
-
-      async function flushScroll() {
-        scrollTimer = null;
-        if (scrollInFlight || Math.abs(pendingScroll) < 1) return;
-        const dy = Math.max(-1200, Math.min(1200, Math.round(pendingScroll)));
-        pendingScroll = 0;
-        scrollInFlight = true;
-        await postMouse("/mouse/scroll", { dy });
-        scrollInFlight = false;
-        if (Math.abs(pendingScroll) >= 1) scheduleScroll();
-      }
-
-      function spawnRipple(target, clientX, clientY) {
-        const rect = target.getBoundingClientRect();
-        const dot = document.createElement("span");
-        dot.className = "tap-ripple";
-        dot.style.left = `${clientX - rect.left}px`;
-        dot.style.top = `${clientY - rect.top}px`;
-        target.appendChild(dot);
-        setTimeout(() => dot.remove(), 380);
-      }
-
-      // Trackpad touch gestures
-      const trackpad = document.getElementById("trackpad");
-      let gestureStartTime = 0;
-      let maxTouches = 0;
-      let totalMove = 0;
-      let lastX = 0;
-      let lastY = 0;
-      let lastTwoY = 0;
-      let lastTapTime = 0;
-      let singleTapTimer = null;
-
-      trackpad.addEventListener("touchstart", (e) => {
-        e.preventDefault();
-        trackpad.classList.add("active");
-        const count = e.touches.length;
-        if (count === 1) {
-          gestureStartTime = Date.now();
-          maxTouches = 1;
-          totalMove = 0;
-          lastX = e.touches[0].clientX;
-          lastY = e.touches[0].clientY;
-        } else if (count >= 2) {
-          maxTouches = Math.max(maxTouches, count);
-          lastTwoY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        }
-      }, { passive: false });
-
-      trackpad.addEventListener("touchmove", (e) => {
-        e.preventDefault();
-        if (e.touches.length === 1 && maxTouches === 1) {
-          const x = e.touches[0].clientX;
-          const y = e.touches[0].clientY;
-          const rawDx = x - lastX;
-          const rawDy = y - lastY;
-          lastX = x;
-          lastY = y;
-          totalMove += Math.hypot(rawDx, rawDy);
-          pendingDx += rawDx * sensitivity;
-          pendingDy += rawDy * sensitivity;
-          scheduleMove();
-        } else if (e.touches.length >= 2) {
-          const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-          const deltaY = midY - lastTwoY;
-          lastTwoY = midY;
-          totalMove += Math.abs(deltaY);
-          pendingScroll += -deltaY * 4;
-          scheduleScroll();
-        }
-      }, { passive: false });
-
-      trackpad.addEventListener("touchend", (e) => {
-        e.preventDefault();
-        if (e.touches.length > 0) return;
-        trackpad.classList.remove("active");
-        const duration = Date.now() - gestureStartTime;
-        const touch = e.changedTouches[0];
-
-        if (duration < 200 && totalMove < 12) {
-          if (maxTouches >= 2) {
-            if (singleTapTimer) {
-              clearTimeout(singleTapTimer);
-              singleTapTimer = null;
-            }
-            if (touch) spawnRipple(trackpad, touch.clientX, touch.clientY);
-            postMouse("/mouse/click", { button: "right" });
-          } else {
-            const now = Date.now();
-            if (touch) spawnRipple(trackpad, touch.clientX, touch.clientY);
-            if (now - lastTapTime < 260) {
-              if (singleTapTimer) {
-                clearTimeout(singleTapTimer);
-                singleTapTimer = null;
-              }
-              lastTapTime = 0;
-              postMouse("/mouse/click", { button: "double" });
-            } else {
-              lastTapTime = now;
-              singleTapTimer = setTimeout(() => {
-                singleTapTimer = null;
-                postMouse("/mouse/click", { button: "left" });
-              }, 190);
-            }
-          }
-        }
-        maxTouches = 0;
-      }, { passive: false });
-
-      trackpad.addEventListener("touchcancel", () => {
-        trackpad.classList.remove("active");
-        maxTouches = 0;
-      });
-
-      // Right-edge scroll strip
-      const scrollStrip = document.getElementById("scrollStrip");
-      let stripLastY = 0;
-      scrollStrip.addEventListener("touchstart", (e) => {
-        e.preventDefault();
-        scrollStrip.classList.add("active");
-        stripLastY = e.touches[0].clientY;
-      }, { passive: false });
-
-      scrollStrip.addEventListener("touchmove", (e) => {
-        e.preventDefault();
-        const y = e.touches[0].clientY;
-        const dy = y - stripLastY;
-        stripLastY = y;
-        pendingScroll += -dy * 5;
-        scheduleScroll();
-      }, { passive: false });
-
-      scrollStrip.addEventListener("touchend", (e) => {
-        e.preventDefault();
-        scrollStrip.classList.remove("active");
-      }, { passive: false });
-
-      // Dedicated bottom mouse buttons
-      const btnLeft = document.getElementById("btnLeft");
-      const btnDrag = document.getElementById("btnDrag");
-      const btnRight = document.getElementById("btnRight");
-      let dragging = false;
-
-      btnLeft.addEventListener("click", () => postMouse("/mouse/click", { button: "left" }));
-      btnRight.addEventListener("click", () => postMouse("/mouse/click", { button: "right" }));
-      btnDrag.addEventListener("click", () => {
-        dragging = !dragging;
-        btnDrag.classList.toggle("active", dragging);
-        btnDrag.textContent = dragging ? "Drag: On" : "Drag: Off";
-        postMouse("/mouse/drag", { state: dragging ? "down" : "up", button: "left" });
-      });
-
-      // Controls Tab
-      const statCpu = document.getElementById("statCpu");
-      const statRam = document.getElementById("statRam");
-      const statBat = document.getElementById("statBat");
-      const kbInput = document.getElementById("kbInput");
-      const kbSendBtn = document.getElementById("kbSendBtn");
-      const kbEnterToggle = document.getElementById("kbEnterToggle");
-      const ctrlStatus = document.getElementById("ctrlStatus");
-
-      function showCtrlStatus(msg) {
-        ctrlStatus.textContent = msg;
       }
 
       async function apiJson(path, options = {}) {
@@ -1211,104 +997,563 @@
         return data;
       }
 
-      async function fetchStats() {
+      async function checkHealth() {
         try {
-          const data = await apiJson("/system/stats", { cache: "no-store" });
-          statCpu.textContent = `${Math.round(data.cpu_percent ?? 0)}%`;
-          statRam.textContent = `${Math.round(data.ram_percent ?? 0)}%`;
-          if (data.battery_percent == null) {
-            statBat.textContent = "AC";
-          } else {
-            statBat.textContent = `${Math.round(data.battery_percent)}%${data.plugged_in ? " ⚡" : ""}`;
-          }
+          const res = await fetch(`${BASE_URL}/health`, { cache: "no-store" });
+          setOnline(res.ok);
         } catch {
           setOnline(false);
         }
       }
 
-      async function sendKeyboardText() {
+      document.getElementById("statusPill").addEventListener("click", () => {
+        setOnline(null);
+        checkHealth();
+        connectWs();
+      });
+      checkHealth();
+      setInterval(checkHealth, 6000);
+
+      // API Key Modal
+      document.getElementById("keyBtn").addEventListener("click", () => {
+        keyInput.value = getApiKey();
+        keyModal.classList.add("open");
+      });
+      document.getElementById("keyCancel").addEventListener("click", () => keyModal.classList.remove("open"));
+      document.getElementById("keySave").addEventListener("click", () => {
+        const val = keyInput.value.trim();
+        if (val) localStorage.setItem(LS_KEY, val);
+        else localStorage.removeItem(LS_KEY);
+        keyModal.classList.remove("open");
+        connectWs();
+      });
+
+      // ---------------- WebSocket (/ws/control) ----------------
+      let ws = null;
+      let wsReady = false;
+      let wsReconnectTimer = null;
+
+      function setWsState(active) {
+        wsReady = active;
+        transportBadge.textContent = active ? "WS" : "HTTP";
+        transportBadge.classList.toggle("ws", active);
+      }
+
+      function connectWs() {
+        if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
+        if (ws) { try { ws.close(); } catch {} ws = null; }
+        setWsState(false);
+
+        try {
+          ws = new WebSocket(WS_URL);
+        } catch {
+          scheduleWsReconnect();
+          return;
+        }
+
+        ws.onopen = () => {
+          const key = getApiKey();
+          if (key) {
+            ws.send(JSON.stringify({ type: "auth", key }));
+          } else {
+            setWsState(true);
+            setOnline(true);
+          }
+        };
+
+        ws.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg.type === "auth_ok") {
+              setWsState(true);
+              setOnline(true);
+            } else if (msg.type === "stats") {
+              renderStats(msg.cpu, msg.ram, msg.battery, msg.charging);
+              setOnline(true);
+            } else if (msg.type === "error") {
+              setWsState(false);
+            }
+          } catch {}
+        };
+
+        ws.onclose = () => {
+          setWsState(false);
+          scheduleWsReconnect();
+        };
+        ws.onerror = () => {
+          setWsState(false);
+        };
+      }
+
+      function scheduleWsReconnect() {
+        if (wsReconnectTimer) return;
+        wsReconnectTimer = setTimeout(connectWs, 4000);
+      }
+
+      connectWs();
+
+      // ---------------- Tabs ----------------
+      const tabs = {
+        remote: [document.getElementById("tabRemote"), document.getElementById("viewRemote")],
+        trackpad: [document.getElementById("tabTrackpad"), document.getElementById("viewTrackpad")],
+        screen: [document.getElementById("tabScreen"), document.getElementById("viewScreen")],
+        system: [document.getElementById("tabSystem"), document.getElementById("viewSystem")]
+      };
+
+      let activeTab = "remote";
+      let screenTimer = null;
+      let screenFps = 1;
+      let statsTimer = null;
+
+      function switchTab(name) {
+        activeTab = name;
+        Object.entries(tabs).forEach(([k, [btn, view]]) => {
+          btn.classList.toggle("active", k === name);
+          view.classList.toggle("active", k === name);
+        });
+
+        if (name === "screen") {
+          startScreenLoop();
+        } else {
+          stopScreenLoop();
+        }
+
+        if (name === "system") {
+          fetchStatsHttp();
+          fetchProcesses();
+          if (!statsTimer) statsTimer = setInterval(() => { if (!wsReady) fetchStatsHttp(); }, 5000);
+        } else if (statsTimer) {
+          clearInterval(statsTimer);
+          statsTimer = null;
+        }
+      }
+
+      Object.keys(tabs).forEach((name) => {
+        tabs[name][0].addEventListener("click", () => switchTab(name));
+      });
+
+      // ---------------- Remote Tab ----------------
+      const lastCmd = document.getElementById("lastCmd");
+      const replyText = document.getElementById("replyText");
+
+      async function sendCommand(command) {
+        lastCmd.textContent = `"${command}"`;
+        replyText.textContent = "Sending to Jarvis...";
+        try {
+          const data = await apiJson("/cmd", {
+            method: "POST",
+            body: JSON.stringify({ command })
+          });
+          replyText.textContent = data.reply || "Done, sir.";
+        } catch (err) {
+          replyText.textContent = err.message;
+        }
+      }
+
+      document.querySelectorAll("[data-cmd]").forEach((btn) => {
+        btn.addEventListener("click", () => sendCommand(btn.dataset.cmd));
+      });
+
+      const micBtn = document.getElementById("micBtn");
+      const micLabel = document.getElementById("micLabel");
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let listening = false;
+
+      if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.interimResults = true;
+        recognition.onstart = () => {
+          listening = true;
+          micBtn.classList.add("listening");
+          micLabel.textContent = "Listening...";
+        };
+        recognition.onresult = (e) => {
+          const r = e.results[e.results.length - 1];
+          const text = (r[0]?.transcript || "").trim();
+          if (text) lastCmd.textContent = `"${text}"`;
+          if (r.isFinal && text) sendCommand(text);
+        };
+        recognition.onerror = (e) => { replyText.textContent = `Voice error (${e.error}).`; };
+        recognition.onend = () => {
+          listening = false;
+          micBtn.classList.remove("listening");
+          micLabel.textContent = "Speak Command";
+        };
+      }
+
+      micBtn.addEventListener("click", () => {
+        if (!recognition) {
+          replyText.textContent = "Speech recognition unavailable in this browser.";
+          return;
+        }
+        if (listening) recognition.stop();
+        else { try { recognition.start(); } catch {} }
+      });
+
+      // ---------------- Trackpad Tab (WS + HTTP Fallback) ----------------
+      const sensSlider = document.getElementById("sensitivity");
+      const sensVal = document.getElementById("sensVal");
+      let sensitivity = parseFloat(localStorage.getItem(LS_SENS));
+      if (!Number.isFinite(sensitivity) || sensitivity < 0.5 || sensitivity > 4.0) sensitivity = 1.8;
+      sensSlider.value = sensitivity.toFixed(1);
+      sensVal.textContent = `${sensitivity.toFixed(1)}x`;
+      sensSlider.addEventListener("input", () => {
+        sensitivity = parseFloat(sensSlider.value);
+        sensVal.textContent = `${sensitivity.toFixed(1)}x`;
+        localStorage.setItem(LS_SENS, sensitivity.toFixed(1));
+      });
+
+      async function sendMouse(type, payload) {
+        if (wsReady && ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type, ...payload }));
+          if (type !== "move") pulseDot();
+          return;
+        }
+        try {
+          await apiJson(`/mouse/${type}`, {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+        } catch {}
+      }
+
+      let pendingDx = 0, pendingDy = 0, moveTimer = null;
+      let pendingScroll = 0, scrollTimer = null;
+
+      function scheduleMove() {
+        if (moveTimer) return;
+        moveTimer = setTimeout(() => {
+          moveTimer = null;
+          if (Math.abs(pendingDx) < 0.2 && Math.abs(pendingDy) < 0.2) return;
+          const dx = Math.max(-200, Math.min(200, pendingDx));
+          const dy = Math.max(-200, Math.min(200, pendingDy));
+          pendingDx -= dx;
+          pendingDy -= dy;
+          sendMouse("move", { dx, dy });
+          if (Math.abs(pendingDx) >= 0.2 || Math.abs(pendingDy) >= 0.2) scheduleMove();
+        }, 16);
+      }
+
+      function scheduleScroll() {
+        if (scrollTimer) return;
+        scrollTimer = setTimeout(() => {
+          scrollTimer = null;
+          if (Math.abs(pendingScroll) < 1) return;
+          const dy = Math.max(-1200, Math.min(1200, Math.round(pendingScroll)));
+          pendingScroll = 0;
+          sendMouse("scroll", { dy });
+        }, 18);
+      }
+
+      function spawnRipple(target, clientX, clientY) {
+        const rect = target.getBoundingClientRect();
+        const dot = document.createElement("span");
+        dot.className = "tap-ripple";
+        dot.style.left = `${clientX - rect.left}px`;
+        dot.style.top = `${clientY - rect.top}px`;
+        target.appendChild(dot);
+        setTimeout(() => dot.remove(), 350);
+      }
+
+      const trackpad = document.getElementById("trackpad");
+      let gStart = 0, maxT = 0, moved = 0, lx = 0, ly = 0, l2y = 0, lastTap = 0, tapTimer = null;
+
+      trackpad.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        trackpad.classList.add("active");
+        if (e.touches.length === 1) {
+          gStart = Date.now(); maxT = 1; moved = 0;
+          lx = e.touches[0].clientX; ly = e.touches[0].clientY;
+        } else {
+          maxT = Math.max(maxT, e.touches.length);
+          l2y = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        }
+      }, { passive: false });
+
+      trackpad.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && maxT === 1) {
+          const x = e.touches[0].clientX, y = e.touches[0].clientY;
+          const rdx = x - lx, rdy = y - ly;
+          lx = x; ly = y;
+          moved += Math.hypot(rdx, rdy);
+          pendingDx += rdx * sensitivity;
+          pendingDy += rdy * sensitivity;
+          scheduleMove();
+        } else if (e.touches.length >= 2) {
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          const dy = midY - l2y;
+          l2y = midY;
+          moved += Math.abs(dy);
+          pendingScroll += -dy * 4;
+          scheduleScroll();
+        }
+      }, { passive: false });
+
+      trackpad.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) return;
+        trackpad.classList.remove("active");
+        const dur = Date.now() - gStart;
+        const touch = e.changedTouches[0];
+        if (dur < 200 && moved < 12) {
+          if (touch) spawnRipple(trackpad, touch.clientX, touch.clientY);
+          if (maxT >= 2) {
+            if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
+            sendMouse("click", { button: "right" });
+          } else {
+            const now = Date.now();
+            if (now - lastTap < 260) {
+              if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
+              lastTap = 0;
+              sendMouse("click", { button: "double" });
+            } else {
+              lastTap = now;
+              tapTimer = setTimeout(() => { tapTimer = null; sendMouse("click", { button: "left" }); }, 190);
+            }
+          }
+        }
+        maxT = 0;
+      }, { passive: false });
+
+      const scrollStrip = document.getElementById("scrollStrip");
+      let stripY = 0;
+      scrollStrip.addEventListener("touchstart", (e) => {
+        e.preventDefault(); scrollStrip.classList.add("active"); stripY = e.touches[0].clientY;
+      }, { passive: false });
+      scrollStrip.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        const y = e.touches[0].clientY;
+        pendingScroll += -(y - stripY) * 5;
+        stripY = y;
+        scheduleScroll();
+      }, { passive: false });
+      scrollStrip.addEventListener("touchend", (e) => {
+        e.preventDefault(); scrollStrip.classList.remove("active");
+      }, { passive: false });
+
+      let dragging = false;
+      const btnDrag = document.getElementById("btnDrag");
+      document.getElementById("btnLeft").addEventListener("click", () => sendMouse("click", { button: "left" }));
+      document.getElementById("btnRight").addEventListener("click", () => sendMouse("click", { button: "right" }));
+      btnDrag.addEventListener("click", () => {
+        dragging = !dragging;
+        btnDrag.classList.toggle("active", dragging);
+        btnDrag.textContent = dragging ? "Drag: On" : "Drag: Off";
+        sendMouse("drag", { state: dragging ? "down" : "up", button: "left" });
+      });
+
+      // ---------------- Screen Tab ----------------
+      const screenImg = document.getElementById("screenImg");
+      const screenPlaceholder = document.getElementById("screenPlaceholder");
+      const screenStatus = document.getElementById("screenStatus");
+      const screenStage = document.getElementById("screenStage");
+      const screenRightToggle = document.getElementById("screenRightToggle");
+      let screenObjectUrl = null;
+      let screenInFlight = false;
+
+      async function fetchScreenFrame(query = "") {
+        if (screenInFlight) return;
+        screenInFlight = true;
+        try {
+          const headers = {};
+          const key = getApiKey();
+          if (key) headers["X-API-Key"] = key;
+          const res = await fetch(`${BASE_URL}/screen/frame${query}`, { cache: "no-store", headers });
+          if (res.status === 401) {
+            keyModal.classList.add("open");
+            screenStatus.textContent = "API key required";
+            return;
+          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          if (screenObjectUrl) URL.revokeObjectURL(screenObjectUrl);
+          screenObjectUrl = url;
+          screenImg.src = url;
+          screenImg.style.display = "block";
+          screenPlaceholder.style.display = "none";
+          setOnline(true);
+          screenStatus.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+        } catch (err) {
+          screenStatus.textContent = `Screen error: ${err.message}`;
+        } finally {
+          screenInFlight = false;
+        }
+      }
+
+      function startScreenLoop() {
+        stopScreenLoop();
+        fetchScreenFrame();
+        if (screenFps > 0) {
+          screenTimer = setInterval(() => {
+            if (activeTab === "screen") fetchScreenFrame();
+          }, Math.round(1000 / screenFps));
+        }
+      }
+
+      function stopScreenLoop() {
+        if (screenTimer) { clearInterval(screenTimer); screenTimer = null; }
+      }
+
+      document.querySelectorAll("[data-fps]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-fps]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          screenFps = Number(btn.dataset.fps);
+          if (screenFps === 0) {
+            stopScreenLoop();
+            screenStatus.textContent = "Paused";
+          } else if (activeTab === "screen") {
+            startScreenLoop();
+          }
+        });
+      });
+
+      document.getElementById("btnScreenSnap").addEventListener("click", () => fetchScreenFrame());
+
+      screenImg.addEventListener("click", (e) => {
+        const rect = screenImg.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const tx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const ty = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const btn = screenRightToggle.checked ? "right" : "left";
+        spawnRipple(screenStage, e.clientX, e.clientY);
+        screenStatus.textContent = `Tap (${tx.toFixed(2)}, ${ty.toFixed(2)})`;
+        fetchScreenFrame(`?tap_x=${tx.toFixed(4)}&tap_y=${ty.toFixed(4)}&button=${btn}`);
+      });
+
+      // ---------------- System Tab ----------------
+      function showSysStatus(msg) { sysStatus.textContent = msg; }
+
+      async function fetchStatsHttp() {
+        try {
+          const d = await apiJson("/system/stats", { cache: "no-store" });
+          renderStats(d.cpu_percent, d.ram_percent, d.battery_percent, d.plugged_in);
+        } catch {}
+      }
+
+      const kbInput = document.getElementById("kbInput");
+      const kbEnterToggle = document.getElementById("kbEnterToggle");
+      async function sendKeyboard() {
         const text = kbInput.value;
         const enter = kbEnterToggle.checked;
         if (!text && !enter) return;
         try {
-          await apiJson("/keyboard/type", {
-            method: "POST",
-            body: JSON.stringify({ text, enter })
-          });
+          await apiJson("/keyboard/type", { method: "POST", body: JSON.stringify({ text, enter }) });
           kbInput.value = "";
-          showCtrlStatus(enter ? "Sent + Enter" : "Text sent");
-        } catch (err) {
-          showCtrlStatus(err.message);
-        }
+          showSysStatus(enter ? "Sent + Enter" : "Text sent");
+        } catch (err) { showSysStatus(err.message); }
       }
-
-      kbSendBtn.addEventListener("click", sendKeyboardText);
-      kbInput.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          sendKeyboardText();
-        }
-      });
+      document.getElementById("kbSendBtn").addEventListener("click", sendKeyboard);
+      kbInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendKeyboard(); } });
 
       document.querySelectorAll("[data-hotkey]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          const keys = btn.dataset.hotkey.split(",");
           try {
             await apiJson("/keyboard/hotkey", {
               method: "POST",
-              body: JSON.stringify({ keys })
+              body: JSON.stringify({ keys: btn.dataset.hotkey.split(",") })
             });
-            showCtrlStatus(`Pressed ${btn.textContent.trim()}`);
-          } catch (err) {
-            showCtrlStatus(err.message);
-          }
+            showSysStatus(`Pressed ${btn.textContent.trim()}`);
+          } catch (err) { showSysStatus(err.message); }
         });
       });
 
+      document.getElementById("btnClipPull").addEventListener("click", async () => {
+        try {
+          const d = await apiJson("/clipboard", { cache: "no-store" });
+          const text = d.text || "";
+          if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+          showSysStatus(text ? `Pulled ${text.length} chars` : "PC clipboard empty");
+        } catch (err) { showSysStatus(err.message); }
+      });
+
+      document.getElementById("btnClipPush").addEventListener("click", async () => {
+        try {
+          const text = navigator.clipboard?.readText ? await navigator.clipboard.readText() : kbInput.value;
+          await apiJson("/clipboard", { method: "POST", body: JSON.stringify({ text }) });
+          showSysStatus(`Pushed ${text.length} chars`);
+        } catch (err) { showSysStatus(err.message); }
+      });
+
+      // Processes
+      const procList = document.getElementById("procList");
+      async function fetchProcesses() {
+        try {
+          const d = await apiJson("/system/processes", { cache: "no-store" });
+          const list = d.processes || [];
+          procList.innerHTML = "";
+          if (!list.length) {
+            procList.innerHTML = '<div class="proc-row"><span class="proc-meta">No processes found.</span></div>';
+            return;
+          }
+          list.forEach((p) => {
+            const row = document.createElement("div");
+            row.className = "proc-row";
+
+            const name = document.createElement("span");
+            name.className = "proc-name";
+            name.textContent = p.name;
+
+            const meta = document.createElement("span");
+            meta.className = "proc-meta";
+            meta.textContent = `${p.memory_mb}MB · #${p.pid}`;
+
+            const kill = document.createElement("button");
+            kill.className = "kill-btn";
+            kill.type = "button";
+            kill.textContent = p.protected ? "Sys" : "Kill";
+            kill.disabled = Boolean(p.protected);
+            if (!p.protected) {
+              kill.addEventListener("click", async () => {
+                try {
+                  await apiJson("/system/kill", { method: "POST", body: JSON.stringify({ pid: p.pid }) });
+                  showSysStatus(`Killed ${p.name} (#${p.pid})`);
+                  setTimeout(fetchProcesses, 400);
+                } catch (err) { showSysStatus(err.message); }
+              });
+            }
+
+            row.append(name, meta, kill);
+            procList.appendChild(row);
+          });
+        } catch (err) {
+          showSysStatus(err.message);
+        }
+      }
+      document.getElementById("btnRefreshProcs").addEventListener("click", fetchProcesses);
+
+      // Power
       document.querySelectorAll("[data-power]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          const action = btn.dataset.power;
           try {
-            await apiJson("/system/power", {
-              method: "POST",
-              body: JSON.stringify({ action })
-            });
-            showCtrlStatus(`Power: ${btn.textContent.trim()}`);
-          } catch (err) {
-            showCtrlStatus(err.message);
-          }
+            await apiJson("/system/power", { method: "POST", body: JSON.stringify({ action: btn.dataset.power }) });
+            showSysStatus(`Power: ${btn.textContent.trim()}`);
+          } catch (err) { showSysStatus(err.message); }
         });
       });
 
-      document.getElementById("btnClipFromPc").addEventListener("click", async () => {
-        try {
-          const data = await apiJson("/clipboard", { cache: "no-store" });
-          const text = data.text || "";
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
+      // Terminal presets
+      const termOut = document.getElementById("termOut");
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const preset = btn.dataset.preset;
+          termOut.textContent = `Running ${preset}...`;
+          try {
+            const d = await apiJson("/terminal/run", {
+              method: "POST",
+              body: JSON.stringify({ preset })
+            });
+            const combined = [d.stdout, d.stderr].filter(Boolean).join("\n").trim();
+            termOut.textContent = combined || `(exit ${d.returncode}, no output)`;
+            showSysStatus(`${preset} (exit ${d.returncode})`);
+          } catch (err) {
+            termOut.textContent = `Error: ${err.message}`;
           }
-          showCtrlStatus(text ? `Copied ${text.length} chars from PC` : "PC clipboard is empty");
-        } catch (err) {
-          showCtrlStatus(err.message);
-        }
-      });
-
-      document.getElementById("btnClipToPc").addEventListener("click", async () => {
-        try {
-          let text = "";
-          if (navigator.clipboard && navigator.clipboard.readText) {
-            text = await navigator.clipboard.readText();
-          } else {
-            text = kbInput.value;
-          }
-          await apiJson("/clipboard", {
-            method: "POST",
-            body: JSON.stringify({ text })
-          });
-          showCtrlStatus(`Sent ${text.length} chars to PC`);
-        } catch (err) {
-          showCtrlStatus(err.message);
-        }
+        });
       });
     })();
   </script>

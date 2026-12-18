@@ -2,6 +2,10 @@ google-genai
 speechrecognition
 pyttsx3
 pyaudio
+flask
+flask-sock
 pyautogui
+mss
+pillow
 psutil
 pyperclip
