@@ -110,6 +110,7 @@
     }
 
     .status-dot.online { background: var(--online); }
+    .status-dot.warn { background: var(--checking); }
     .status-dot.offline { background: var(--offline); }
     .status-dot.pulse {
       transform: scale(1.45);
@@ -752,7 +753,28 @@
     }
     .modal-msg.err { color: #fca5a5; }
     .modal-msg.ok { color: var(--online); }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 7px; }
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      background: var(--bg-primary);
+      border: 1px solid var(--stroke);
+      color: var(--text-secondary);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
   </style>
 </head>
 <body>
@@ -935,11 +957,17 @@
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal">
       <h2>Connection Settings</h2>
-      <p>Saved permanently in this browser. Leave Backend URL blank to use the current origin.</p>
+      <p>Saved permanently in this browser so you never need ADB or code edits.</p>
+
+      <div class="modal-label">CONNECTION MODE</div>
+      <div class="mode-toggle">
+        <button id="modeLocalBtn" class="mode-btn active" type="button">Local Wi-Fi / ADB</button>
+        <button id="modeTunnelBtn" class="mode-btn" type="button">Cloudflare Tunnel (HTTPS)</button>
+      </div>
 
       <div class="modal-field">
         <label class="modal-label" for="backendUrlInput">BACKEND URL</label>
-        <input id="backendUrlInput" type="url" placeholder="https://jarvis.yourdomain.com" autocomplete="off" />
+        <input id="backendUrlInput" type="url" placeholder="http://192.168.1.50:5000" autocomplete="off" />
       </div>
 
       <div class="modal-field">
@@ -953,14 +981,16 @@
       <div id="settingsMsg" class="modal-msg"></div>
 
       <div class="modal-actions">
-        <button id="settingsCancel" class="qbtn" type="button" style="min-height:38px;padding:0 14px;">Close</button>
-        <button id="settingsSave" class="qbtn" type="button" style="min-height:38px;padding:0 14px;border-color:var(--cyan);color:var(--cyan);">Save &amp; Test Connection</button>
+        <button id="settingsReset" class="qbtn" type="button" style="min-height:38px;padding:0 11px;font-size:11.5px;">Reset to Local</button>
+        <button id="settingsCancel" class="qbtn" type="button" style="min-height:38px;padding:0 12px;font-size:11.5px;">Close</button>
+        <button id="settingsSave" class="qbtn" type="button" style="min-height:38px;padding:0 13px;font-size:11.5px;border-color:var(--cyan);color:var(--cyan);">Save &amp; Test Connection</button>
       </div>
     </div>
   </div>
 
   <script>
     (() => {
+      const LS_MODE = "jarvis_conn_mode";
       const LS_URL = "jarvis_backend_url";
       const LS_KEY = "jarvis_api_key";
       const LS_SENS = "jarvis_trackpad_sensitivity";
@@ -969,10 +999,13 @@
       const statusText = document.getElementById("statusText");
       const transportBadge = document.getElementById("transportBadge");
       const settingsModal = document.getElementById("settingsModal");
+      const modeLocalBtn = document.getElementById("modeLocalBtn");
+      const modeTunnelBtn = document.getElementById("modeTunnelBtn");
       const backendUrlInput = document.getElementById("backendUrlInput");
       const keyInput = document.getElementById("apiKeyInput");
       const keyToggleBtn = document.getElementById("keyToggleBtn");
       const settingsMsg = document.getElementById("settingsMsg");
+      let selectedMode = localStorage.getItem(LS_MODE) === "tunnel" ? "tunnel" : "local";
 
       const statCpu = document.getElementById("statCpu");
       const statRam = document.getElementById("statRam");
@@ -1016,12 +1049,12 @@
 
       function setConnectionState(state) {
         // state: "online" | "wrong_key" | "offline" | "checking"
-        statusDot.classList.remove("online", "offline");
+        statusDot.classList.remove("online", "warn", "offline");
         if (state === "online") {
           statusDot.classList.add("online");
           statusText.textContent = "Online";
         } else if (state === "wrong_key") {
-          statusDot.classList.add("offline");
+          statusDot.classList.add("warn");
           statusText.textContent = "Wrong API Key";
         } else if (state === "offline") {
           statusDot.classList.add("offline");
@@ -1085,7 +1118,17 @@
         }
       }
 
+      function applyModeUi(mode) {
+        selectedMode = mode === "tunnel" ? "tunnel" : "local";
+        modeLocalBtn.classList.toggle("active", selectedMode === "local");
+        modeTunnelBtn.classList.toggle("active", selectedMode === "tunnel");
+        backendUrlInput.placeholder = selectedMode === "tunnel"
+          ? "https://jarvis.yourdomain.com"
+          : "http://192.168.1.50:5000 (blank = same origin)";
+      }
+
       function openSettings(msg = "", msgType = "") {
+        applyModeUi(localStorage.getItem(LS_MODE) || "local");
         backendUrlInput.value = localStorage.getItem(LS_URL) || "";
         keyInput.value = getApiKey();
         keyInput.type = "password";
@@ -1101,9 +1144,11 @@
         connectWs();
       });
       checkHealth();
-      setInterval(checkHealth, 6000);
+      setInterval(checkHealth, 5000);
 
       // Connection Settings Modal
+      modeLocalBtn.addEventListener("click", () => applyModeUi("local"));
+      modeTunnelBtn.addEventListener("click", () => applyModeUi("tunnel"));
       document.getElementById("settingsBtn").addEventListener("click", () => openSettings());
       document.getElementById("settingsCancel").addEventListener("click", () => settingsModal.classList.remove("open"));
       keyToggleBtn.addEventListener("click", () => {
@@ -1111,9 +1156,22 @@
         keyInput.type = show ? "text" : "password";
         keyToggleBtn.textContent = show ? "Hide" : "Show";
       });
+      document.getElementById("settingsReset").addEventListener("click", async () => {
+        applyModeUi("local");
+        localStorage.setItem(LS_MODE, "local");
+        localStorage.removeItem(LS_URL);
+        backendUrlInput.value = "";
+        settingsMsg.textContent = "Reset to local origin — testing...";
+        settingsMsg.className = "modal-msg";
+        const result = await checkHealth();
+        settingsMsg.textContent = result.message;
+        settingsMsg.className = "modal-msg " + (result.state === "online" ? "ok" : "err");
+        connectWs();
+      });
       document.getElementById("settingsSave").addEventListener("click", async () => {
         const urlVal = normalizeBaseUrl(backendUrlInput.value);
         const keyVal = keyInput.value.trim();
+        localStorage.setItem(LS_MODE, selectedMode);
         if (urlVal) localStorage.setItem(LS_URL, urlVal);
         else localStorage.removeItem(LS_URL);
         if (keyVal) localStorage.setItem(LS_KEY, keyVal);
