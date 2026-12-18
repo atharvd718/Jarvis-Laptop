@@ -51,33 +51,22 @@ Open `http://127.0.0.1:5000` (or your tunnel URL) on your phone, tap **⚙** to 
 
 ## Adding New Buttons (Chrome/Brave URLs or Desktop `.lnk`)
 
-Edit the `$Commands` array in [`scripts/sync_kde_commands.ps1`](scripts/sync_kde_commands.ps1), then re-run the script:
-
-### Desktop `.lnk` shortcut
+### Append a Chrome or Brave link without overwriting existing buttons
 ```powershell
-@{
-    Name    = "VS Code"
-    Command = 'cmd /c start "" "C:\Users\Atharv\Desktop\Visual Studio Code.lnk"'
-}
+# Open a URL in Chrome
+.\scripts\add_kde_link.ps1 -Name "YouTube" -Url "https://www.youtube.com" -Browser chrome
+
+# Open a URL in Brave
+.\scripts\add_kde_link.ps1 -Name "ChatGPT" -Url "https://chatgpt.com" -Browser brave
 ```
 
-### Chrome URL
-```powershell
-@{
-    Name    = "YouTube"
-    Command = '"C:\Program Files\Google\Chrome\Application\chrome.exe" "https://www.youtube.com"'
-}
-```
+This reads every paired device's existing `kdeconnect_runcommand\config`, appends (or updates by `-Name`) the new link button without overwriting your 9 base commands, and restarts KDE Connect automatically.
 
-### Brave URL
+### Reset / sync all 9 base buttons (or add permanent `.lnk` shortcuts)
+Edit the `$Commands` array in [`scripts/sync_kde_commands.ps1`](scripts/sync_kde_commands.ps1) and run:
 ```powershell
-@{
-    Name    = "ChatGPT"
-    Command = '"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe" "https://chatgpt.com"'
-}
+.\scripts\sync_kde_commands.ps1
 ```
-
-Re-run `.\scripts\sync_kde_commands.ps1` after saving — it updates the config cleanly without creating duplicate entries and restarts KDE Connect automatically.
 
 ---
 
@@ -89,7 +78,9 @@ Jarvis-Laptop/
 ├── command_router.py           # Windows action router + Gemini 2.5 Flash fallback
 ├── templates/index.html        # 4-tab mobile web deck (Remote, Trackpad, Screen, System)
 ├── scripts/
-│   ├── sync_kde_commands.ps1   # Writes Run Command buttons into KDE Connect config
+│   ├── _kde_common.ps1         # Shared KDE Connect config discovery, Qt INI & restart helpers
+│   ├── sync_kde_commands.ps1   # Writes all 9 Run Command buttons across paired devices
+│   ├── add_kde_link.ps1        # Appends a Chrome/Brave URL button without overwriting existing ones
 │   ├── start_jarvis_bg.vbs     # Silent background server launcher
 │   ├── start_tunnel_bg.vbs     # Silent Cloudflare named tunnel launcher
 │   └── install_autostart.ps1   # Adds Windows Startup shortcuts
