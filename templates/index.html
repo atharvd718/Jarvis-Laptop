@@ -119,7 +119,7 @@
     /* Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       background: var(--bg-surface);
       border: 1px solid var(--stroke);
       border-radius: 14px;
@@ -443,6 +443,125 @@
       color: var(--cyan);
     }
 
+    /* Controls View */
+    .stats-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .stat-item span {
+      color: var(--cyan);
+      margin-left: 4px;
+    }
+
+    .kb-row {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kb-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      border-radius: 12px;
+      color: var(--text-primary);
+      padding: 11px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .kb-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .kb-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .kb-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .kb-toggle input {
+      accent-color: var(--cyan);
+      width: 15px;
+      height: 15px;
+    }
+
+    .ctrl-status {
+      font-size: 11.5px;
+      color: var(--cyan);
+      min-height: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .macro-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      color: var(--text-primary);
+      border-radius: 11px;
+      min-height: 46px;
+      padding: 0 4px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .macro-btn:active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .power-btn {
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .power-btn:active {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--offline);
+      color: #fecaca;
+    }
+
+    .controls-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
     /* API Key Modal */
     .modal-backdrop {
       position: fixed;
@@ -515,6 +634,7 @@
     <nav class="tabs" role="tablist">
       <button id="tabRemote" class="tab-btn active" type="button" role="tab" aria-selected="true">Remote</button>
       <button id="tabTrackpad" class="tab-btn" type="button" role="tab" aria-selected="false">Trackpad</button>
+      <button id="tabControls" class="tab-btn" type="button" role="tab" aria-selected="false">Controls</button>
     </nav>
 
     <!-- Remote View -->
@@ -581,6 +701,57 @@
         <button id="btnRight" class="mbtn" type="button">Right Click</button>
       </div>
     </section>
+
+    <!-- Controls View -->
+    <section id="viewControls" class="view">
+      <div class="controls-scroll">
+        <div class="stats-pill" id="statsPill">
+          <div class="stat-item">CPU<span id="statCpu">--%</span></div>
+          <div class="stat-item">RAM<span id="statRam">--%</span></div>
+          <div class="stat-item">BAT<span id="statBat">--%</span></div>
+        </div>
+
+        <div class="section-label">REMOTE KEYBOARD</div>
+        <div class="kb-row">
+          <input id="kbInput" class="kb-input" type="text" placeholder="Type text to send to PC..." autocomplete="off" />
+          <button id="kbSendBtn" class="qbtn" type="button" style="min-height:42px;padding:0 16px;border-color:var(--cyan);color:var(--cyan);">Send</button>
+        </div>
+        <div class="kb-toggle-row">
+          <label class="kb-toggle">
+            <input id="kbEnterToggle" type="checkbox" />
+            <span>Send + Enter</span>
+          </label>
+          <span id="ctrlStatus" class="ctrl-status"></span>
+        </div>
+
+        <div class="section-label">MACROS &amp; MEDIA</div>
+        <div class="macro-grid">
+          <button class="macro-btn" data-hotkey="alt,tab" type="button">Alt+Tab</button>
+          <button class="macro-btn" data-hotkey="ctrl,c" type="button">Copy</button>
+          <button class="macro-btn" data-hotkey="ctrl,v" type="button">Paste</button>
+          <button class="macro-btn" data-hotkey="ctrl,z" type="button">Undo</button>
+          <button class="macro-btn" data-hotkey="enter" type="button">Enter</button>
+          <button class="macro-btn" data-hotkey="esc" type="button">Esc</button>
+          <button class="macro-btn" data-hotkey="volumedown" type="button">Vol -</button>
+          <button class="macro-btn" data-hotkey="volumemute" type="button">Mute</button>
+          <button class="macro-btn" data-hotkey="volumeup" type="button">Vol +</button>
+          <button class="macro-btn" data-hotkey="playpause" type="button">Play/‖</button>
+        </div>
+
+        <div class="section-label">2-WAY CLIPBOARD</div>
+        <div class="grid-2">
+          <button id="btnClipFromPc" class="qbtn" type="button">Copy from PC</button>
+          <button id="btnClipToPc" class="qbtn" type="button">Send to PC</button>
+        </div>
+
+        <div class="section-label">POWER</div>
+        <div class="grid-3">
+          <button class="qbtn power-btn" data-power="screen_off" type="button">Screen Off</button>
+          <button class="qbtn power-btn" data-power="lock" type="button">Lock</button>
+          <button class="qbtn power-btn" data-power="sleep" type="button">Sleep</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Optional API Key Modal -->
@@ -612,8 +783,10 @@
       const replyText = document.getElementById("replyText");
       const tabRemote = document.getElementById("tabRemote");
       const tabTrackpad = document.getElementById("tabTrackpad");
+      const tabControls = document.getElementById("tabControls");
       const viewRemote = document.getElementById("viewRemote");
       const viewTrackpad = document.getElementById("viewTrackpad");
+      const viewControls = document.getElementById("viewControls");
 
       const keyModal = document.getElementById("keyModal");
       const keyBtn = document.getElementById("keyBtn");
@@ -683,17 +856,33 @@
       });
 
       // Tabs
+      let statsInterval = null;
+
       function switchTab(name) {
         const isRemote = name === "remote";
+        const isTrackpad = name === "trackpad";
+        const isControls = name === "controls";
         tabRemote.classList.toggle("active", isRemote);
         tabRemote.setAttribute("aria-selected", String(isRemote));
-        tabTrackpad.classList.toggle("active", !isRemote);
-        tabTrackpad.setAttribute("aria-selected", String(!isRemote));
+        tabTrackpad.classList.toggle("active", isTrackpad);
+        tabTrackpad.setAttribute("aria-selected", String(isTrackpad));
+        tabControls.classList.toggle("active", isControls);
+        tabControls.setAttribute("aria-selected", String(isControls));
         viewRemote.classList.toggle("active", isRemote);
-        viewTrackpad.classList.toggle("active", !isRemote);
+        viewTrackpad.classList.toggle("active", isTrackpad);
+        viewControls.classList.toggle("active", isControls);
+
+        if (isControls) {
+          fetchStats();
+          if (!statsInterval) statsInterval = setInterval(fetchStats, 5000);
+        } else if (statsInterval) {
+          clearInterval(statsInterval);
+          statsInterval = null;
+        }
       }
       tabRemote.addEventListener("click", () => switchTab("remote"));
       tabTrackpad.addEventListener("click", () => switchTab("trackpad"));
+      tabControls.addEventListener("click", () => switchTab("controls"));
 
       // Command sending
       async function sendCommand(command) {
@@ -991,6 +1180,135 @@
         btnDrag.classList.toggle("active", dragging);
         btnDrag.textContent = dragging ? "Drag: On" : "Drag: Off";
         postMouse("/mouse/drag", { state: dragging ? "down" : "up", button: "left" });
+      });
+
+      // Controls Tab
+      const statCpu = document.getElementById("statCpu");
+      const statRam = document.getElementById("statRam");
+      const statBat = document.getElementById("statBat");
+      const kbInput = document.getElementById("kbInput");
+      const kbSendBtn = document.getElementById("kbSendBtn");
+      const kbEnterToggle = document.getElementById("kbEnterToggle");
+      const ctrlStatus = document.getElementById("ctrlStatus");
+
+      function showCtrlStatus(msg) {
+        ctrlStatus.textContent = msg;
+      }
+
+      async function apiJson(path, options = {}) {
+        const res = await fetch(`${BASE_URL}${path}`, {
+          ...options,
+          headers: { ...buildHeaders(), ...(options.headers || {}) }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          keyModal.classList.add("open");
+          throw new Error("API key required");
+        }
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        setOnline(true);
+        pulseDot();
+        return data;
+      }
+
+      async function fetchStats() {
+        try {
+          const data = await apiJson("/system/stats", { cache: "no-store" });
+          statCpu.textContent = `${Math.round(data.cpu_percent ?? 0)}%`;
+          statRam.textContent = `${Math.round(data.ram_percent ?? 0)}%`;
+          if (data.battery_percent == null) {
+            statBat.textContent = "AC";
+          } else {
+            statBat.textContent = `${Math.round(data.battery_percent)}%${data.plugged_in ? " ⚡" : ""}`;
+          }
+        } catch {
+          setOnline(false);
+        }
+      }
+
+      async function sendKeyboardText() {
+        const text = kbInput.value;
+        const enter = kbEnterToggle.checked;
+        if (!text && !enter) return;
+        try {
+          await apiJson("/keyboard/type", {
+            method: "POST",
+            body: JSON.stringify({ text, enter })
+          });
+          kbInput.value = "";
+          showCtrlStatus(enter ? "Sent + Enter" : "Text sent");
+        } catch (err) {
+          showCtrlStatus(err.message);
+        }
+      }
+
+      kbSendBtn.addEventListener("click", sendKeyboardText);
+      kbInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          sendKeyboardText();
+        }
+      });
+
+      document.querySelectorAll("[data-hotkey]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const keys = btn.dataset.hotkey.split(",");
+          try {
+            await apiJson("/keyboard/hotkey", {
+              method: "POST",
+              body: JSON.stringify({ keys })
+            });
+            showCtrlStatus(`Pressed ${btn.textContent.trim()}`);
+          } catch (err) {
+            showCtrlStatus(err.message);
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-power]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const action = btn.dataset.power;
+          try {
+            await apiJson("/system/power", {
+              method: "POST",
+              body: JSON.stringify({ action })
+            });
+            showCtrlStatus(`Power: ${btn.textContent.trim()}`);
+          } catch (err) {
+            showCtrlStatus(err.message);
+          }
+        });
+      });
+
+      document.getElementById("btnClipFromPc").addEventListener("click", async () => {
+        try {
+          const data = await apiJson("/clipboard", { cache: "no-store" });
+          const text = data.text || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          }
+          showCtrlStatus(text ? `Copied ${text.length} chars from PC` : "PC clipboard is empty");
+        } catch (err) {
+          showCtrlStatus(err.message);
+        }
+      });
+
+      document.getElementById("btnClipToPc").addEventListener("click", async () => {
+        try {
+          let text = "";
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            text = await navigator.clipboard.readText();
+          } else {
+            text = kbInput.value;
+          }
+          await apiJson("/clipboard", {
+            method: "POST",
+            body: JSON.stringify({ text })
+          });
+          showCtrlStatus(`Sent ${text.length} chars to PC`);
+        } catch (err) {
+          showCtrlStatus(err.message);
+        }
       });
     })();
   </script>
