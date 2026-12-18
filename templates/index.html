@@ -727,8 +727,31 @@
       color: var(--text-primary);
       padding: 10px 12px;
       font-size: 13px;
-      margin-bottom: 12px;
+      outline: none;
     }
+    .modal input:focus { border-color: var(--cyan); }
+    .modal-field { margin-bottom: 12px; }
+    .modal-label {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .key-input-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .key-input-wrap input { flex: 1; min-width: 0; }
+    .modal-msg {
+      min-height: 16px;
+      font-size: 11.5px;
+      margin-bottom: 10px;
+      color: var(--cyan);
+    }
+    .modal-msg.err { color: #fca5a5; }
+    .modal-msg.ok { color: var(--online); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
   </style>
 </head>
@@ -740,7 +763,7 @@
         <span>WORKSTATION DECK</span>
       </div>
       <div class="header-actions">
-        <button id="keyBtn" class="icon-btn" title="API Key Settings" aria-label="API Key">&#128273;</button>
+        <button id="settingsBtn" class="icon-btn" title="Connection Settings" aria-label="Connection Settings">&#9881;</button>
         <button id="statusPill" class="status-pill" type="button">
           <span id="statusDot" class="status-dot"></span>
           <span id="statusText">Checking...</span>
@@ -908,47 +931,80 @@
     </section>
   </div>
 
-  <!-- API Key Modal -->
-  <div id="keyModal" class="modal-backdrop">
+  <!-- Connection Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
     <div class="modal">
-      <h2>X-API-Key</h2>
-      <p>Stored only in this browser. Required when <code>JARVIS_API_KEY</code> is set in <code>.env</code> (e.g. over Cloudflare Tunnel).</p>
-      <input id="apiKeyInput" type="password" placeholder="Enter JARVIS_API_KEY" autocomplete="off" />
+      <h2>Connection Settings</h2>
+      <p>Saved permanently in this browser. Leave Backend URL blank to use the current origin.</p>
+
+      <div class="modal-field">
+        <label class="modal-label" for="backendUrlInput">BACKEND URL</label>
+        <input id="backendUrlInput" type="url" placeholder="https://jarvis.yourdomain.com" autocomplete="off" />
+      </div>
+
+      <div class="modal-field">
+        <label class="modal-label" for="apiKeyInput">API KEY (X-API-Key)</label>
+        <div class="key-input-wrap">
+          <input id="apiKeyInput" type="password" placeholder="Matches JARVIS_API_KEY in .env" autocomplete="off" />
+          <button id="keyToggleBtn" class="qbtn" type="button" style="min-height:38px;padding:0 10px;font-size:11px;">Show</button>
+        </div>
+      </div>
+
+      <div id="settingsMsg" class="modal-msg"></div>
+
       <div class="modal-actions">
-        <button id="keyCancel" class="qbtn" type="button" style="min-height:38px;padding:0 14px;">Cancel</button>
-        <button id="keySave" class="qbtn" type="button" style="min-height:38px;padding:0 14px;border-color:var(--cyan);color:var(--cyan);">Save</button>
+        <button id="settingsCancel" class="qbtn" type="button" style="min-height:38px;padding:0 14px;">Close</button>
+        <button id="settingsSave" class="qbtn" type="button" style="min-height:38px;padding:0 14px;border-color:var(--cyan);color:var(--cyan);">Save &amp; Test Connection</button>
       </div>
     </div>
   </div>
 
   <script>
     (() => {
-      const BASE_URL = window.location.origin.startsWith("http")
-        ? window.location.origin
-        : "http://127.0.0.1:5000";
-      const WS_URL = BASE_URL.replace(/^http/, "ws") + "/ws/control";
-
+      const LS_URL = "jarvis_backend_url";
       const LS_KEY = "jarvis_api_key";
       const LS_SENS = "jarvis_trackpad_sensitivity";
 
       const statusDot = document.getElementById("statusDot");
       const statusText = document.getElementById("statusText");
       const transportBadge = document.getElementById("transportBadge");
-      const keyModal = document.getElementById("keyModal");
+      const settingsModal = document.getElementById("settingsModal");
+      const backendUrlInput = document.getElementById("backendUrlInput");
       const keyInput = document.getElementById("apiKeyInput");
+      const keyToggleBtn = document.getElementById("keyToggleBtn");
+      const settingsMsg = document.getElementById("settingsMsg");
 
       const statCpu = document.getElementById("statCpu");
       const statRam = document.getElementById("statRam");
       const statBat = document.getElementById("statBat");
       const sysStatus = document.getElementById("sysStatus");
 
+      function normalizeBaseUrl(raw) {
+        return (raw || "").trim().replace(/\/+$/, "");
+      }
+
+      function getBaseUrl() {
+        const saved = normalizeBaseUrl(localStorage.getItem(LS_URL));
+        if (saved) return saved;
+        if (window.location.origin.startsWith("http")) return window.location.origin;
+        return "http://127.0.0.1:5000";
+      }
+
+      function getWsUrl() {
+        return getBaseUrl().replace(/^http/, "ws") + "/ws/control";
+      }
+
       function getApiKey() { return localStorage.getItem(LS_KEY) || ""; }
 
-      function buildHeaders() {
-        const headers = { "Content-Type": "application/json" };
+      function apiFetch(path, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (options.body && !headers["Content-Type"]) {
+          headers["Content-Type"] = "application/json";
+        }
         const key = getApiKey();
         if (key) headers["X-API-Key"] = key;
-        return headers;
+        const url = path.startsWith("http") ? path : `${getBaseUrl()}${path}`;
+        return fetch(url, { ...options, headers });
       }
 
       function pulseDot() {
@@ -958,17 +1014,27 @@
         setTimeout(() => statusDot.classList.remove("pulse"), 160);
       }
 
-      function setOnline(state) {
+      function setConnectionState(state) {
+        // state: "online" | "wrong_key" | "offline" | "checking"
         statusDot.classList.remove("online", "offline");
-        if (state === true) {
+        if (state === "online") {
           statusDot.classList.add("online");
-          statusText.textContent = "Connected";
-        } else if (state === false) {
+          statusText.textContent = "Online";
+        } else if (state === "wrong_key") {
+          statusDot.classList.add("offline");
+          statusText.textContent = "Wrong API Key";
+        } else if (state === "offline") {
           statusDot.classList.add("offline");
           statusText.textContent = "Offline";
         } else {
           statusText.textContent = "Checking...";
         }
+      }
+
+      function setOnline(state) {
+        if (state === true) setConnectionState("online");
+        else if (state === false) setConnectionState("offline");
+        else setConnectionState("checking");
       }
 
       function renderStats(cpu, ram, battery, charging) {
@@ -982,49 +1048,82 @@
       }
 
       async function apiJson(path, options = {}) {
-        const res = await fetch(`${BASE_URL}${path}`, {
-          ...options,
-          headers: { ...buildHeaders(), ...(options.headers || {}) }
-        });
+        const res = await apiFetch(path, options);
         const data = await res.json().catch(() => ({}));
         if (res.status === 401) {
-          keyModal.classList.add("open");
-          throw new Error("API key required");
+          setConnectionState("wrong_key");
+          openSettings("Wrong API Key — update X-API-Key below.", "err");
+          throw new Error("Wrong API Key");
         }
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
-        setOnline(true);
+        setConnectionState("online");
         pulseDot();
         return data;
       }
 
       async function checkHealth() {
         try {
-          const res = await fetch(`${BASE_URL}/health`, { cache: "no-store" });
-          setOnline(res.ok);
+          const res = await apiFetch("/health", { cache: "no-store" });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401) {
+            setConnectionState("wrong_key");
+            return { state: "wrong_key", message: "Wrong API Key." };
+          }
+          if (!res.ok) {
+            setConnectionState("offline");
+            return { state: "offline", message: `Server returned HTTP ${res.status}.` };
+          }
+          if (data.auth_required && data.auth_ok === false) {
+            setConnectionState("wrong_key");
+            return { state: "wrong_key", message: "Server requires X-API-Key." };
+          }
+          setConnectionState("online");
+          return { state: "online", message: `Online (${getBaseUrl()})` };
         } catch {
-          setOnline(false);
+          setConnectionState("offline");
+          return { state: "offline", message: "Offline — cannot reach Backend URL." };
         }
       }
 
+      function openSettings(msg = "", msgType = "") {
+        backendUrlInput.value = localStorage.getItem(LS_URL) || "";
+        keyInput.value = getApiKey();
+        keyInput.type = "password";
+        keyToggleBtn.textContent = "Show";
+        settingsMsg.textContent = msg;
+        settingsMsg.className = "modal-msg" + (msgType ? ` ${msgType}` : "");
+        settingsModal.classList.add("open");
+      }
+
       document.getElementById("statusPill").addEventListener("click", () => {
-        setOnline(null);
+        setConnectionState("checking");
         checkHealth();
         connectWs();
       });
       checkHealth();
       setInterval(checkHealth, 6000);
 
-      // API Key Modal
-      document.getElementById("keyBtn").addEventListener("click", () => {
-        keyInput.value = getApiKey();
-        keyModal.classList.add("open");
+      // Connection Settings Modal
+      document.getElementById("settingsBtn").addEventListener("click", () => openSettings());
+      document.getElementById("settingsCancel").addEventListener("click", () => settingsModal.classList.remove("open"));
+      keyToggleBtn.addEventListener("click", () => {
+        const show = keyInput.type === "password";
+        keyInput.type = show ? "text" : "password";
+        keyToggleBtn.textContent = show ? "Hide" : "Show";
       });
-      document.getElementById("keyCancel").addEventListener("click", () => keyModal.classList.remove("open"));
-      document.getElementById("keySave").addEventListener("click", () => {
-        const val = keyInput.value.trim();
-        if (val) localStorage.setItem(LS_KEY, val);
+      document.getElementById("settingsSave").addEventListener("click", async () => {
+        const urlVal = normalizeBaseUrl(backendUrlInput.value);
+        const keyVal = keyInput.value.trim();
+        if (urlVal) localStorage.setItem(LS_URL, urlVal);
+        else localStorage.removeItem(LS_URL);
+        if (keyVal) localStorage.setItem(LS_KEY, keyVal);
         else localStorage.removeItem(LS_KEY);
-        keyModal.classList.remove("open");
+
+        settingsMsg.textContent = "Testing connection...";
+        settingsMsg.className = "modal-msg";
+        const result = await checkHealth();
+        settingsMsg.textContent = result.message;
+        settingsMsg.className = "modal-msg " + (result.state === "online" ? "ok" : "err");
         connectWs();
       });
 
@@ -1045,7 +1144,7 @@
         setWsState(false);
 
         try {
-          ws = new WebSocket(WS_URL);
+          ws = new WebSocket(getWsUrl());
         } catch {
           scheduleWsReconnect();
           return;
@@ -1358,13 +1457,11 @@
         if (screenInFlight) return;
         screenInFlight = true;
         try {
-          const headers = {};
-          const key = getApiKey();
-          if (key) headers["X-API-Key"] = key;
-          const res = await fetch(`${BASE_URL}/screen/frame${query}`, { cache: "no-store", headers });
+          const res = await apiFetch(`/screen/frame${query}`, { cache: "no-store" });
           if (res.status === 401) {
-            keyModal.classList.add("open");
-            screenStatus.textContent = "API key required";
+            setConnectionState("wrong_key");
+            openSettings("Wrong API Key — update X-API-Key below.", "err");
+            screenStatus.textContent = "Wrong API Key";
             return;
           }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);

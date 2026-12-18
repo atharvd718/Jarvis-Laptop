@@ -3,6 +3,7 @@ speechrecognition
 pyttsx3
 pyaudio
 flask
+flask-cors
 flask-sock
 pyautogui
 mss

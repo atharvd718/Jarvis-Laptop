@@ -19,6 +19,7 @@ import psutil
 import pyautogui
 import pyperclip
 from flask import Flask, Response, jsonify, render_template, request
+from flask_cors import CORS
 from flask_sock import Sock
 from PIL import Image
 
@@ -33,6 +34,12 @@ psutil.cpu_percent(interval=None)
 REPO_DIR = Path(__file__).resolve().parent
 
 app = Flask(__name__)
+CORS(
+    app,
+    resources={r"/*": {"origins": "*"}},
+    allow_headers=["Content-Type", "X-API-Key"],
+    methods=["GET", "POST", "OPTIONS"],
+)
 sock = Sock(app)
 
 HOST = "127.0.0.1"
@@ -232,22 +239,61 @@ def _handle_preflight():
     return None
 
 
-@app.after_request
-def _add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Headers"] = "Content-Type, X-API-Key"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
-    return response
+def _health_payload():
+    expected_key = _get_api_key()
+    auth_required = bool(expected_key)
+    provided_key = request.headers.get("X-API-Key", "")
+
+    if auth_required and provided_key:
+        if not hmac.compare_digest(provided_key, expected_key):
+            return (
+                jsonify(
+                    {
+                        "ok": False,
+                        "status": "unauthorized",
+                        "service": "Jarvis Phone Server",
+                        "auth_required": True,
+                        "auth_ok": False,
+                        "error": "Invalid X-API-Key.",
+                    }
+                ),
+                401,
+            )
+        auth_ok = True
+    else:
+        auth_ok = not auth_required
+
+    return (
+        jsonify(
+            {
+                "status": "ok",
+                "ok": True,
+                "service": "Jarvis Phone Server",
+                "auth_required": auth_required,
+                "auth_ok": auth_ok,
+            }
+        ),
+        200,
+    )
 
 
 @app.get("/")
 def index():
+    wants_json = (
+        request.args.get("format", "").lower() == "json"
+        or (
+            "application/json" in request.headers.get("Accept", "")
+            and "text/html" not in request.headers.get("Accept", "")
+        )
+    )
+    if wants_json:
+        return _health_payload()
     return render_template("index.html")
 
 
 @app.get("/health")
 def health():
-    return jsonify({"status": "ok"})
+    return _health_payload()
 
 
 @app.post("/cmd")
