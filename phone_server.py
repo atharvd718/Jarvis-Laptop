@@ -244,24 +244,10 @@ def _health_payload():
     auth_required = bool(expected_key)
     provided_key = request.headers.get("X-API-Key", "")
 
-    if auth_required and provided_key:
-        if not hmac.compare_digest(provided_key, expected_key):
-            return (
-                jsonify(
-                    {
-                        "ok": False,
-                        "status": "unauthorized",
-                        "service": "Jarvis Phone Server",
-                        "auth_required": True,
-                        "auth_ok": False,
-                        "error": "Invalid X-API-Key.",
-                    }
-                ),
-                401,
-            )
-        auth_ok = True
+    if auth_required:
+        auth_ok = bool(provided_key) and hmac.compare_digest(provided_key, expected_key)
     else:
-        auth_ok = not auth_required
+        auth_ok = True
 
     return (
         jsonify(
