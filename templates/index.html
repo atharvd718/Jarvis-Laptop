@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Jarvis Laptop Remote</title>
+  <style>
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-surface: #121a2a;
+      --bg-elevated: #182338;
+      --stroke: #25334f;
+      --cyan: #00d4ff;
+      --cyan-dim: rgba(0, 212, 255, 0.14);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --online: #22c55e;
+      --offline: #ef4444;
+      --checking: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+      gap: 12px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--stroke);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--checking);
+      transition: transform 120ms ease, box-shadow 120ms ease, background 150ms ease;
+    }
+
+    .status-dot.online { background: var(--online); }
+    .status-dot.offline { background: var(--offline); }
+    .status-dot.pulse {
+      transform: scale(1.45);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+
+    .tab-btn.active {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.35);
+    }
+
+    .view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Remote View */
+    .reply-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      border-radius: 16px;
+      padding: 14px 16px;
+      min-height: 92px;
+      flex-shrink: 0;
+    }
+
+    .last-cmd {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reply-text {
+      margin-top: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      max-height: 76px;
+      overflow-y: auto;
+    }
+
+    .mic-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 170px;
+    }
+
+    .mic-ring {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(0, 212, 255, 0.08);
+      border: 2px solid var(--cyan);
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 150ms ease;
+    }
+
+    .mic-btn {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: linear-gradient(135deg, #0e2e42, #121a2a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .mic-btn.listening {
+      background: linear-gradient(135deg, #008ab8, #00d4ff);
+      border-color: #99ecff;
+    }
+
+    .mic-btn svg {
+      width: 44px;
+      height: 44px;
+      fill: #ffffff;
+    }
+
+    .mic-label {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+    }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      margin: 8px 0 6px;
+      flex-shrink: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .qbtn {
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      color: var(--text-primary);
+      border-radius: 13px;
+      min-height: 46px;
+      padding: 0 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .qbtn:active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+    }
+
+    .quick-launch .qbtn {
+      font-size: 12px;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    /* Trackpad View */
+    .pad-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      padding: 9px 12px;
+      flex-shrink: 0;
+    }
+
+    .pad-controls label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pad-controls input[type="range"] {
+      flex: 1;
+      accent-color: var(--cyan);
+      height: 22px;
+    }
+
+    .sens-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cyan);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .pad-wrap {
+      flex: 1;
+      min-height: 220px;
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .trackpad {
+      flex: 1;
+      position: relative;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(0, 212, 255, 0.08), transparent 65%),
+        var(--bg-surface);
+      border: 1.5px solid var(--stroke);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .trackpad.active {
+      border-color: var(--cyan);
+      box-shadow: inset 0 0 24px rgba(0, 212, 255, 0.12);
+    }
+
+    .trackpad-hint {
+      text-align: center;
+      pointer-events: none;
+      color: rgba(148, 163, 184, 0.55);
+      font-size: 12px;
+      line-height: 1.6;
+      letter-spacing: 0.03em;
+      padding: 0 16px;
+    }
+
+    .tap-ripple {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: rgba(0, 212, 255, 0.25);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.4);
+      opacity: 1;
+      animation: ripple 360ms ease-out forwards;
+    }
+
+    @keyframes ripple {
+      to {
+        transform: translate(-50%, -50%) scale(2.4);
+        opacity: 0;
+      }
+    }
+
+    .scroll-strip {
+      width: 44px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--stroke);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      color: var(--text-secondary);
+      font-size: 11px;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .scroll-strip.active {
+      border-color: var(--cyan);
+      background: var(--cyan-dim);
+      color: var(--cyan);
+    }
+
+    .scroll-strip .vertical-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      letter-spacing: 0.2em;
+      font-size: 9px;
+      opacity: 0.7;
+    }
+
+    .mouse-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mbtn {
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      color: var(--text-primary);
+      border-radius: 14px;
+      min-height: 54px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .mbtn:active,
+    .mbtn.active {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* API Key Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-surface);
+      border: 1px solid var(--stroke);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .modal p {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .modal input {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--stroke);
+      border-radius: 10px;
+      color: var(--text-primary);
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <h1>JARVIS</h1>
+        <span>LAPTOP REMOTE</span>
+      </div>
+      <div class="header-actions">
+        <button id="keyBtn" class="icon-btn" title="API Key Settings" aria-label="API Key">&#128273;</button>
+        <button id="statusPill" class="status-pill" type="button">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusText">Checking...</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button id="tabRemote" class="tab-btn active" type="button" role="tab" aria-selected="true">Remote</button>
+      <button id="tabTrackpad" class="tab-btn" type="button" role="tab" aria-selected="false">Trackpad</button>
+    </nav>
+
+    <!-- Remote View -->
+    <section id="viewRemote" class="view active">
+      <div class="reply-card">
+        <div id="lastCmd" class="last-cmd">Awaiting input</div>
+        <div id="replyText" class="reply-text">Ready for your command, sir.</div>
+      </div>
+
+      <div class="mic-area">
+        <div id="micRing" class="mic-ring">
+          <button id="micBtn" class="mic-btn" type="button" aria-label="Speak Command">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17.91,11c-0.49,0 -0.9,0.36 -0.98,0.85C16.52,14.2 14.47,16 12,16s-4.52,-1.8 -4.93,-4.15c-0.08,-0.49 -0.49,-0.85 -0.98,-0.85 -0.61,0 -1.09,0.54 -1,1.14 0.49,3 2.89,5.35 5.91,5.78V20c0,0.55 0.45,1 1,1s1,-0.45 1,-1v-2.08c3.02,-0.43 5.42,-2.78 5.91,-5.78 0.1,-0.6 -0.39,-1.14 -1,-1.14z" />
+            </svg>
+          </button>
+        </div>
+        <div id="micLabel" class="mic-label">Speak Command</div>
+      </div>
+
+      <div class="section-label">ANTIGRAVITY PROFILES</div>
+      <div class="grid-2">
+        <button class="qbtn" data-cmd="open antigravity a1" type="button">Antigravity A1</button>
+        <button class="qbtn" data-cmd="open antigravity a2" type="button">Antigravity A2</button>
+        <button class="qbtn" data-cmd="open antigravity mnbv" type="button">Antigravity MNBV</button>
+        <button class="qbtn" data-cmd="open antigravity b2" type="button">Antigravity B2</button>
+        <button class="qbtn full-span" data-cmd="open antigravity mad" type="button">Antigravity Mad</button>
+      </div>
+
+      <div class="section-label">QUICK LAUNCH</div>
+      <div class="grid-3 quick-launch">
+        <button class="qbtn" data-cmd="open chrome" type="button">Chrome</button>
+        <button class="qbtn" data-cmd="open github" type="button">GitHub</button>
+        <button class="qbtn" data-cmd="open powershell" type="button">PowerShell</button>
+      </div>
+    </section>
+
+    <!-- Trackpad View -->
+    <section id="viewTrackpad" class="view">
+      <div class="pad-controls">
+        <label for="sensitivity">SENSITIVITY</label>
+        <input id="sensitivity" type="range" min="0.5" max="4.0" step="0.1" value="1.8" />
+        <span id="sensVal" class="sens-val">1.8x</span>
+      </div>
+
+      <div class="pad-wrap">
+        <div id="trackpad" class="trackpad">
+          <div class="trackpad-hint">
+            1-finger drag: Move &nbsp;•&nbsp; Tap: Click<br />
+            Double-tap: Double-click<br />
+            2-finger tap: Right-click &nbsp;•&nbsp; Drag: Scroll
+          </div>
+        </div>
+        <div id="scrollStrip" class="scroll-strip" aria-label="Scroll strip">
+          <span>&#9650;</span>
+          <span class="vertical-label">SCROLL</span>
+          <span>&#9660;</span>
+        </div>
+      </div>
+
+      <div class="mouse-btns">
+        <button id="btnLeft" class="mbtn" type="button">Left Click</button>
+        <button id="btnDrag" class="mbtn" type="button">Drag: Off</button>
+        <button id="btnRight" class="mbtn" type="button">Right Click</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Optional API Key Modal -->
+  <div id="keyModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>X-API-Key</h2>
+      <p>Stored only in this browser. Required when <code>JARVIS_API_KEY</code> is set in <code>.env</code> (e.g. over Cloudflare Tunnel).</p>
+      <input id="apiKeyInput" type="password" placeholder="Enter JARVIS_API_KEY" autocomplete="off" />
+      <div class="modal-actions">
+        <button id="keyCancel" class="qbtn" type="button" style="min-height:38px;padding:0 14px;">Cancel</button>
+        <button id="keySave" class="qbtn" type="button" style="min-height:38px;padding:0 14px;border-color:var(--cyan);color:var(--cyan);">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const BASE_URL = window.location.origin.startsWith("http")
+        ? window.location.origin
+        : "http://127.0.0.1:5000";
+
+      const LS_KEY = "jarvis_api_key";
+      const LS_SENS = "jarvis_trackpad_sensitivity";
+
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const statusPill = document.getElementById("statusPill");
+      const lastCmd = document.getElementById("lastCmd");
+      const replyText = document.getElementById("replyText");
+      const tabRemote = document.getElementById("tabRemote");
+      const tabTrackpad = document.getElementById("tabTrackpad");
+      const viewRemote = document.getElementById("viewRemote");
+      const viewTrackpad = document.getElementById("viewTrackpad");
+
+      const keyModal = document.getElementById("keyModal");
+      const keyBtn = document.getElementById("keyBtn");
+      const keyInput = document.getElementById("apiKeyInput");
+      const keyCancel = document.getElementById("keyCancel");
+      const keySave = document.getElementById("keySave");
+
+      function getApiKey() {
+        return localStorage.getItem(LS_KEY) || "";
+      }
+
+      function buildHeaders() {
+        const headers = { "Content-Type": "application/json" };
+        const key = getApiKey();
+        if (key) headers["X-API-Key"] = key;
+        return headers;
+      }
+
+      function pulseDot() {
+        statusDot.classList.remove("pulse");
+        void statusDot.offsetWidth;
+        statusDot.classList.add("pulse");
+        setTimeout(() => statusDot.classList.remove("pulse"), 180);
+      }
+
+      function setOnline(state) {
+        statusDot.classList.remove("online", "offline");
+        if (state === true) {
+          statusDot.classList.add("online");
+          statusText.textContent = "Connected";
+        } else if (state === false) {
+          statusDot.classList.add("offline");
+          statusText.textContent = "Offline";
+        } else {
+          statusText.textContent = "Checking...";
+        }
+      }
+
+      async function checkHealth() {
+        try {
+          const res = await fetch(`${BASE_URL}/health`, { cache: "no-store" });
+          setOnline(res.ok);
+        } catch {
+          setOnline(false);
+        }
+      }
+
+      statusPill.addEventListener("click", () => {
+        setOnline(null);
+        checkHealth();
+      });
+
+      checkHealth();
+      setInterval(checkHealth, 5000);
+
+      // API Key Modal
+      keyBtn.addEventListener("click", () => {
+        keyInput.value = getApiKey();
+        keyModal.classList.add("open");
+      });
+      keyCancel.addEventListener("click", () => keyModal.classList.remove("open"));
+      keySave.addEventListener("click", () => {
+        const val = keyInput.value.trim();
+        if (val) localStorage.setItem(LS_KEY, val);
+        else localStorage.removeItem(LS_KEY);
+        keyModal.classList.remove("open");
+      });
+
+      // Tabs
+      function switchTab(name) {
+        const isRemote = name === "remote";
+        tabRemote.classList.toggle("active", isRemote);
+        tabRemote.setAttribute("aria-selected", String(isRemote));
+        tabTrackpad.classList.toggle("active", !isRemote);
+        tabTrackpad.setAttribute("aria-selected", String(!isRemote));
+        viewRemote.classList.toggle("active", isRemote);
+        viewTrackpad.classList.toggle("active", !isRemote);
+      }
+      tabRemote.addEventListener("click", () => switchTab("remote"));
+      tabTrackpad.addEventListener("click", () => switchTab("trackpad"));
+
+      // Command sending
+      async function sendCommand(command) {
+        lastCmd.textContent = `"${command}"`;
+        replyText.textContent = "Sending to Jarvis...";
+        try {
+          const res = await fetch(`${BASE_URL}/cmd`, {
+            method: "POST",
+            headers: buildHeaders(),
+            body: JSON.stringify({ command })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 401) {
+            replyText.textContent = "API key required. Tap the key icon above.";
+            keyModal.classList.add("open");
+            return;
+          }
+          setOnline(true);
+          pulseDot();
+          replyText.textContent = data.reply || data.error || "Done, sir.";
+        } catch {
+          setOnline(false);
+          replyText.textContent = "Cannot reach laptop server. Check start_jarvis.bat or tunnel.";
+        }
+      }
+
+      document.querySelectorAll("[data-cmd]").forEach((btn) => {
+        btn.addEventListener("click", () => sendCommand(btn.dataset.cmd));
+      });
+
+      // Web Speech API Mic Button
+      const micBtn = document.getElementById("micBtn");
+      const micLabel = document.getElementById("micLabel");
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let listening = false;
+
+      if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          listening = true;
+          micBtn.classList.add("listening");
+          micLabel.textContent = "Listening...";
+        };
+        recognition.onresult = (event) => {
+          const res = event.results[event.results.length - 1];
+          const text = (res[0]?.transcript || "").trim();
+          if (text) lastCmd.textContent = `"${text}"`;
+          if (res.isFinal && text) sendCommand(text);
+        };
+        recognition.onerror = (event) => {
+          replyText.textContent = `Voice error (${event.error}). Try again.`;
+        };
+        recognition.onend = () => {
+          listening = false;
+          micBtn.classList.remove("listening");
+          micLabel.textContent = "Speak Command";
+        };
+      }
+
+      micBtn.addEventListener("click", () => {
+        if (!recognition) {
+          replyText.textContent = "Speech recognition unavailable in this browser.";
+          return;
+        }
+        if (listening) recognition.stop();
+        else {
+          try { recognition.start(); } catch {}
+        }
+      });
+
+      // Mouse POST helper
+      async function postMouse(path, body) {
+        try {
+          const res = await fetch(`${BASE_URL}${path}`, {
+            method: "POST",
+            headers: buildHeaders(),
+            body: JSON.stringify(body),
+            keepalive: false
+          });
+          if (res.status === 401) {
+            keyModal.classList.add("open");
+            return;
+          }
+          if (res.ok) {
+            setOnline(true);
+            pulseDot();
+          }
+        } catch {
+          setOnline(false);
+        }
+      }
+
+      // Sensitivity slider (saved in localStorage)
+      const sensSlider = document.getElementById("sensitivity");
+      const sensVal = document.getElementById("sensVal");
+      let sensitivity = parseFloat(localStorage.getItem(LS_SENS));
+      if (!Number.isFinite(sensitivity) || sensitivity < 0.5 || sensitivity > 4.0) {
+        sensitivity = 1.8;
+      }
+      sensSlider.value = sensitivity.toFixed(1);
+      sensVal.textContent = `${sensitivity.toFixed(1)}x`;
+      sensSlider.addEventListener("input", () => {
+        sensitivity = parseFloat(sensSlider.value);
+        sensVal.textContent = `${sensitivity.toFixed(1)}x`;
+        localStorage.setItem(LS_SENS, sensitivity.toFixed(1));
+      });
+
+      // Throttled move / scroll queue (20ms interval)
+      const SEND_INTERVAL_MS = 20;
+      let pendingDx = 0;
+      let pendingDy = 0;
+      let moveInFlight = false;
+      let moveTimer = null;
+
+      let pendingScroll = 0;
+      let scrollInFlight = false;
+      let scrollTimer = null;
+
+      function scheduleMove() {
+        if (moveTimer || moveInFlight) return;
+        moveTimer = setTimeout(flushMove, SEND_INTERVAL_MS);
+      }
+
+      async function flushMove() {
+        moveTimer = null;
+        if (moveInFlight || (pendingDx === 0 && pendingDy === 0)) return;
+        const dx = Math.max(-200, Math.min(200, pendingDx));
+        const dy = Math.max(-200, Math.min(200, pendingDy));
+        pendingDx -= dx;
+        pendingDy -= dy;
+        moveInFlight = true;
+        await postMouse("/mouse/move", { dx, dy });
+        moveInFlight = false;
+        if (Math.abs(pendingDx) >= 0.25 || Math.abs(pendingDy) >= 0.25) {
+          scheduleMove();
+        }
+      }
+
+      function scheduleScroll() {
+        if (scrollTimer || scrollInFlight) return;
+        scrollTimer = setTimeout(flushScroll, SEND_INTERVAL_MS);
+      }
+
+      async function flushScroll() {
+        scrollTimer = null;
+        if (scrollInFlight || Math.abs(pendingScroll) < 1) return;
+        const dy = Math.max(-1200, Math.min(1200, Math.round(pendingScroll)));
+        pendingScroll = 0;
+        scrollInFlight = true;
+        await postMouse("/mouse/scroll", { dy });
+        scrollInFlight = false;
+        if (Math.abs(pendingScroll) >= 1) scheduleScroll();
+      }
+
+      function spawnRipple(target, clientX, clientY) {
+        const rect = target.getBoundingClientRect();
+        const dot = document.createElement("span");
+        dot.className = "tap-ripple";
+        dot.style.left = `${clientX - rect.left}px`;
+        dot.style.top = `${clientY - rect.top}px`;
+        target.appendChild(dot);
+        setTimeout(() => dot.remove(), 380);
+      }
+
+      // Trackpad touch gestures
+      const trackpad = document.getElementById("trackpad");
+      let gestureStartTime = 0;
+      let maxTouches = 0;
+      let totalMove = 0;
+      let lastX = 0;
+      let lastY = 0;
+      let lastTwoY = 0;
+      let lastTapTime = 0;
+      let singleTapTimer = null;
+
+      trackpad.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        trackpad.classList.add("active");
+        const count = e.touches.length;
+        if (count === 1) {
+          gestureStartTime = Date.now();
+          maxTouches = 1;
+          totalMove = 0;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        } else if (count >= 2) {
+          maxTouches = Math.max(maxTouches, count);
+          lastTwoY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        }
+      }, { passive: false });
+
+      trackpad.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && maxTouches === 1) {
+          const x = e.touches[0].clientX;
+          const y = e.touches[0].clientY;
+          const rawDx = x - lastX;
+          const rawDy = y - lastY;
+          lastX = x;
+          lastY = y;
+          totalMove += Math.hypot(rawDx, rawDy);
+          pendingDx += rawDx * sensitivity;
+          pendingDy += rawDy * sensitivity;
+          scheduleMove();
+        } else if (e.touches.length >= 2) {
+          const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          const deltaY = midY - lastTwoY;
+          lastTwoY = midY;
+          totalMove += Math.abs(deltaY);
+          pendingScroll += -deltaY * 4;
+          scheduleScroll();
+        }
+      }, { passive: false });
+
+      trackpad.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) return;
+        trackpad.classList.remove("active");
+        const duration = Date.now() - gestureStartTime;
+        const touch = e.changedTouches[0];
+
+        if (duration < 200 && totalMove < 12) {
+          if (maxTouches >= 2) {
+            if (singleTapTimer) {
+              clearTimeout(singleTapTimer);
+              singleTapTimer = null;
+            }
+            if (touch) spawnRipple(trackpad, touch.clientX, touch.clientY);
+            postMouse("/mouse/click", { button: "right" });
+          } else {
+            const now = Date.now();
+            if (touch) spawnRipple(trackpad, touch.clientX, touch.clientY);
+            if (now - lastTapTime < 260) {
+              if (singleTapTimer) {
+                clearTimeout(singleTapTimer);
+                singleTapTimer = null;
+              }
+              lastTapTime = 0;
+              postMouse("/mouse/click", { button: "double" });
+            } else {
+              lastTapTime = now;
+              singleTapTimer = setTimeout(() => {
+                singleTapTimer = null;
+                postMouse("/mouse/click", { button: "left" });
+              }, 190);
+            }
+          }
+        }
+        maxTouches = 0;
+      }, { passive: false });
+
+      trackpad.addEventListener("touchcancel", () => {
+        trackpad.classList.remove("active");
+        maxTouches = 0;
+      });
+
+      // Right-edge scroll strip
+      const scrollStrip = document.getElementById("scrollStrip");
+      let stripLastY = 0;
+      scrollStrip.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        scrollStrip.classList.add("active");
+        stripLastY = e.touches[0].clientY;
+      }, { passive: false });
+
+      scrollStrip.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        const y = e.touches[0].clientY;
+        const dy = y - stripLastY;
+        stripLastY = y;
+        pendingScroll += -dy * 5;
+        scheduleScroll();
+      }, { passive: false });
+
+      scrollStrip.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        scrollStrip.classList.remove("active");
+      }, { passive: false });
+
+      // Dedicated bottom mouse buttons
+      const btnLeft = document.getElementById("btnLeft");
+      const btnDrag = document.getElementById("btnDrag");
+      const btnRight = document.getElementById("btnRight");
+      let dragging = false;
+
+      btnLeft.addEventListener("click", () => postMouse("/mouse/click", { button: "left" }));
+      btnRight.addEventListener("click", () => postMouse("/mouse/click", { button: "right" }));
+      btnDrag.addEventListener("click", () => {
+        dragging = !dragging;
+        btnDrag.classList.toggle("active", dragging);
+        btnDrag.textContent = dragging ? "Drag: On" : "Drag: Off";
+        postMouse("/mouse/drag", { state: dragging ? "down" : "up", button: "left" });
+      });
+    })();
+  </script>
+</body>
+</html>
